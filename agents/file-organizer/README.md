@@ -16,7 +16,7 @@ npm ci --ignore-scripts
 cp .env.example .env
 ```
 
-Add an [Anthropic API key](https://platform.claude.com/) to `.env`, then:
+Fill in one provider in `.env` ([see below](#choose-a-model)), then:
 
 ```bash
 npm start
@@ -24,13 +24,26 @@ npm start
 
 Open http://localhost:4173. **Try it on a copy of a folder first.** Organizing first takes every file out of its subfolder and into the main folder, then sorts from there. You can undo a run, but a copy is safer still.
 
-What leaves your computer: file names, and the first 4 KB of the text files it opens. API keys it recognizes are removed before that. To keep everything on your computer, use a local model instead: `.env.example` shows how.
+What leaves your computer: file names, and the first 4 KB of the text files it opens. API keys it recognizes are removed before that. To keep everything on your computer, use a local model.
+
+### Choose a model
+
+Fill in one of these in `.env`:
+
+| Provider | What to set | Status |
+| --- | --- | --- |
+| **Anthropic** | `ANTHROPIC_API_KEY` | Tested. Uses Claude Sonnet 5.6 unless you set `MODEL_ID`. |
+| **OpenAI** | `OPENAI_API_KEY` and `MODEL_ID` | Built in, not yet tried with a real key |
+| **Ollama** | `MODEL_ID`, with both keys left empty | Built in, not yet tried with a real model |
+| **Another server that speaks OpenAI's chat format** | `MODEL_BASE_URL` and `MODEL_ID`, with both keys left empty | Tested only with a stand-in server |
+
+If both keys are filled in, Anthropic is used. The model must be able to call tools. Small local models often struggle with that, so try one on a copy of a folder first. If you try one of the untested rows, please [tell us how it went](https://github.com/Sachin-chaurasiya/agent-harness/issues).
 
 ## Harness card
 
 | Part | How this agent does it |
 | --- | --- |
-| **Built with** | [OpenWorker Harness SDK](https://www.npmjs.com/package/@openworkerai/harness-sdk) `0.1.0-beta.6`, Claude Sonnet 5.6 by default |
+| **Built with** | [OpenWorker Harness SDK](https://www.npmjs.com/package/@openworkerai/harness-sdk) `0.1.0-beta.6`, with Anthropic, OpenAI or a local model |
 | **Loop** | Files go to the model in rounds of up to 40. What a round leaves behind goes into the next one. |
 | **Tools** | List a folder, read a file, make a folder, remove an empty folder, move one file, move many, move to Confidential |
 | **What it sees** | File names and the first 4 KB of text. Known kinds of API key are cut out first. `.env` and `.key` files can't be read at all. |

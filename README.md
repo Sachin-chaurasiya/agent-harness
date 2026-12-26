@@ -19,7 +19,20 @@ cd agent-harness
 npm run lesson:1
 ```
 
-Without a key, prepared replies stand in for the model. To use a real one, copy `.env.example` to `.env` and add an [Anthropic API key](https://platform.claude.com/). A run of the lessons makes only a handful of small requests.
+Without a key, prepared replies stand in for the model, so you can finish every lesson for free.
+
+## Use the model you like
+
+The ideas here are not tied to one company. Every model needs a loop, tools, permission and limits around it. What you can plug in today:
+
+| | Anthropic | OpenAI | Local models, such as Ollama |
+| --- | --- | --- | --- |
+| **Lessons** | Yes | Not yet | Not yet |
+| **File organizer** | Yes, and tested with Claude | Built in, not yet tried with a real key | Built in, not yet tried with a real model |
+
+For the lessons, copy `.env.example` to `.env` and add an [Anthropic API key](https://platform.claude.com/). They make only a handful of small requests. The [file organizer's page](agents/file-organizer/README.md#choose-a-model) shows how to choose a model there.
+
+Want another provider in the lessons? Each one has its own message format, and [concepts/model.mjs](concepts/model.mjs) is the one place that calls the model. Translating to and from that format there is enough. The loop does not have to change.
 
 ## Learn one idea at a time
 
