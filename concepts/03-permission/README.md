@@ -31,6 +31,8 @@ The model is told to delete two files from a pretend folder. Say yes to one and 
 
 ## In a real agent
 
-The [file organizer](../../agents/file-organizer/) asks before moving any file that holds a secret. That last experiment is why its ordinary move tools also refuse such files: a guard on one door is no use if another is open.
+The [file organizer](../../agents/file-organizer/) asks before it moves a file with secrets into its Confidential folder. That last experiment is why its ordinary tools refuse to sort such files: a guard on one door is no use if another is open.
+
+It is also a lesson in saying exactly what a permission covers. We once wrote that it asks "before touching" such files. In fact it first takes every file out of its subfolder without asking, so a file you say no to is no longer where it started.
 
 Before: [2. Tools](../02-tools/). Next: [4. What the model sees](../04-what-it-sees/)

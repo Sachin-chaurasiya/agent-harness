@@ -364,7 +364,7 @@ function showLook() {
     const facts = [];
     if (info.model) facts.push([`${roughly(files * pace())} for this many files.${files > 150 ? ' You can leave this page or do something else. The run carries on, and you can stop and continue later.' : ''}`]);
     if (folderCount) facts.push([`Your ${plural(folderCount, 'folder')} will be taken apart first. New ones are made from what the files are about.`]);
-    if (secrets) facts.push([`${plural(secrets, 'file')} ${secrets === 1 ? 'seems' : 'seem'} to hold passwords or keys. You decide before any of them is moved to Confidential.`, 'lock']);
+    if (secrets) facts.push([`${plural(secrets, 'file')} ${secrets === 1 ? 'seems' : 'seem'} to hold passwords or keys. You decide before any of them is moved to Confidential. One you say no to stays in the main folder.`, 'lock']);
     if (!checked) facts.push(['This is a big folder, so only part of it was checked for secrets here. Every file is checked during the run.', 'lock']);
     if (whole) facts.push([`${plural(whole, 'app or code project', 'apps or code projects')} will be moved in one piece.`]);
     if (clashes) facts.push([`${plural(clashes, 'file')} ${clashes === 1 ? 'has' : 'have'} the same name as another one. All are kept, and the later ones get a number.`]);
@@ -373,7 +373,7 @@ function showLook() {
       ? `File names and the start of some text files go to your own model, ${info.model}. API keys it finds are removed first.`
       : `File names and the start of some text files are sent to the AI, ${info.model}. API keys it finds are removed first.`]);
     write({ headline: plural(files, 'file') + (folderCount ? ` in ${plural(folderCount, 'folder')}` : ', all loose'), facts,
-      detail: `${size(bytes)} in total. Nothing has moved yet, and you can undo everything afterwards.`,
+      detail: `${size(bytes)} in total. Nothing has moved yet, and you can undo the run afterwards.`,
       actions: [...(info.model ? [primary('Organize', async el => { el.textContent = 'Starting'; await api('organize', { directory: job.root }); })] : []), button('List the files', listFiles), other] });
     if (!info.model) $('action-error').textContent = 'To organize this folder, add an AI key to the .env file and restart the app.';
   }
@@ -462,7 +462,7 @@ function showCard(event) {
     const known = job.papers.get(path) ?? { path, kind: 'secret' };
     card = h('section', { className: 'ask lock', tabIndex: -1 }, h('div', { className: 'exhibit', ariaHidden: 'true' }, paperElement(known)), h('div', {},
       h('h2', { id: 'ask-title', textContent: `Lock ${name} away?` }),
-      h('p', { textContent: `${reason}, so the AI has not seen what is secret in it. It would go to the Confidential folder.` }),
+      h('p', { textContent: `${reason}, so the AI has not seen what is secret in it. It would go to the Confidential folder. If you leave it, it stays in the main folder.` }),
       others.length > 0 && h('details', {}, h('summary', { textContent: `${plural(others.length, 'more file')} like this` }), h('ul', {}, others.map(other => h('li', { textContent: other })))),
       h('div', { className: 'actions' }, primary('Move to Confidential', answer(true)), button('Leave it here', answer(false)),
         others.length > 0 && button(`Move all ${others.length + 1}`, answer('all')))));

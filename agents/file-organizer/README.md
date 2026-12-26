@@ -1,6 +1,6 @@
 # File organizer
 
-**An agent that puts a messy folder in order while you watch.** It reads what is there, makes folders that fit, and puts every file away. It asks before touching files with secrets in them, remembers how you like things sorted, and can undo a whole run.
+**An agent that puts a messy folder in order while you watch.** It reads what is there, makes folders that fit, and puts every file away. It asks before it moves a file with secrets into a Confidential folder, remembers how you like things sorted, and can undo a run.
 
 ![Papers fly out of old folders into one pile, then into new, named folders](../../docs/images/desk.gif)
 
@@ -8,7 +8,7 @@
 
 ## Run it
 
-You need Node.js 22 or newer. It is built and tested on a Mac.
+You need Node.js 22.9 or newer. It is built and tested on a Mac.
 
 ```bash
 cd agents/file-organizer
@@ -22,7 +22,7 @@ Add an [Anthropic API key](https://platform.claude.com/) to `.env`, then:
 npm start
 ```
 
-Open http://localhost:4173. **Try it on a copy of a folder first.** Organizing takes the existing subfolders apart before making new ones. You can undo that, but a copy is safer still.
+Open http://localhost:4173. **Try it on a copy of a folder first.** Organizing first takes every file out of its subfolder and into the main folder, then sorts from there. You can undo a run, but a copy is safer still.
 
 What leaves your computer: file names, and the first 4 KB of the text files it opens. API keys it recognizes are removed before that. To keep everything on your computer, use a local model instead: `.env.example` shows how.
 
@@ -34,12 +34,12 @@ What leaves your computer: file names, and the first 4 KB of the text files it o
 | **Loop** | Files go to the model in rounds of up to 40. What a round leaves behind goes into the next one. |
 | **Tools** | List a folder, read a file, make a folder, remove an empty folder, move one file, move many, move to Confidential |
 | **What it sees** | File names and the first 4 KB of text. Known kinds of API key are cut out first. `.env` and `.key` files can't be read at all. |
-| **Permission** | A person must approve every move into Confidential. Ordinary move tools refuse those files. |
+| **Permission** | A person must approve every move into Confidential, and nothing else sorts those files. It does not ask before the first step, which takes all files out of their subfolders. So a file you say no to ends up in the main folder, not where it started. |
 | **Memory** | How you like things sorted, asked once in one or two questions. You can see it and delete it. |
 | **Limits** | 120 model calls per round, one run at a time, only folders inside your home folder |
-| **Recovery** | Every move is written down. Undo puts it all back, and a stopped run can continue. |
+| **Recovery** | Every move is written down. Undo puts files back where it can, and lists any it left alone because they were edited, moved or replaced since. A stopped run can continue. |
 | **Showing work** | Every tool call appears in the log, and on the desk as a moving paper |
-| **Testing** | 17 tests that run in under a second with no model |
+| **Testing** | 18 tests that run in under a second with no model |
 
 **Known weak spots**
 
@@ -51,7 +51,7 @@ What leaves your computer: file names, and the first 4 KB of the text files it o
 ## What broke, and what it taught
 
 - **"Completed" did not mean complete.** A run that hit its step limit still reported the status `completed`, so leftover files were swept into "Other". Read the limit field as well, and give leftovers another round.
-- **Asking the model to be faster did nothing. A better tool did.** Instructions to group its calls left a run at 112 seconds. A tool that moves many files took it to 67.
+- **Asking the model to be faster did nothing. A better tool did.** With instructions to group its calls, sorting 48 files took 112 seconds. With a tool that moves many files, it took 67. Each is a single run, so take the direction seriously and the exact numbers less so.
 - **Saying no to a question ended the run.** The harness accepts only the answers the model offered, so a reply such as "don't ask me" broke it. The app now starts again with questions switched off.
 - **The model summed up the wrong thing.** After 48 files it reported "I sorted all eight items", because it only knew its last round. Counts on screen now come from the app, never from the model.
 - **Screenshots hid the bugs in the motion.** Papers landed beside their folders, and folders disappeared. Only a frame by frame recording showed it.

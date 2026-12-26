@@ -212,6 +212,17 @@ const put = async (root, path, directory) => {
   await operations.move_file(root, { path, directory });
 };
 
+test('a declined file in a subfolder ends up in the main folder, as the README says, and undo returns it', async () => {
+  const root = await fixture('nested', { 'drafts/example.key': 'dummy', 'drafts/a.txt': 'a' });
+  const before = await tree(root);
+  recordWith(await store.start('nested', root));
+  await run(root, async () => ({ status: 'completed' }), [], async () => false);
+  recordWith(null);
+  assert.deepEqual((await readdir(root, { recursive: true })).sort(), ['Other', 'Other/a.txt', 'example.key']);
+  assert.deepEqual((await store.undo('nested')).skipped, []);
+  assert.deepEqual(await tree(root), before);
+});
+
 test('undo restores the exact original tree, including swapped names and empty folders', async () => {
   const root = await fixture('undo', { 'A/n.txt': 'from A', 'B/n.txt': 'from B', 'top.txt': 'top', 'A/deep/x.txt': 'x', 'T.app/run': 'app' });
   await mkdir(join(root, 'empty/inner'), { recursive: true });

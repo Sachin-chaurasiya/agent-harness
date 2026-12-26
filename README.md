@@ -2,7 +2,7 @@
 
 **Learn how AI agents really work by building the part around the model.**
 
-An AI model can only read text and write text. The *harness* is the code around it that turns that into an agent: it runs the tools, asks for permission, remembers, stops in time and cleans up when things go wrong. This repository teaches it one small idea at a time, then shows the ideas working together in complete agents.
+An AI model can ask for something to be done, but it can't do it. The *harness* is the code around the model that decides whether and how to do it. It runs the tools, asks for permission, remembers, stops in time and helps to recover when things go wrong. This repository teaches it one small idea at a time, then shows the ideas working together in complete agents.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/harness-dark.png">
@@ -11,7 +11,7 @@ An AI model can only read text and write text. The *harness* is the code around 
 
 ## Start in two minutes
 
-You need [Node.js](https://nodejs.org) 22 or newer. There is nothing to install and no key is required.
+You need [Node.js](https://nodejs.org) 22.9 or newer. There is nothing to install and no key is required.
 
 ```bash
 git clone https://github.com/Sachin-chaurasiya/agent-harness.git
@@ -41,7 +41,7 @@ Each lesson is a short read and a few small files. They call the model directly,
 
 ### [File organizer](agents/file-organizer/)
 
-It sorts a messy folder while you watch, asks before touching files that hold secrets, and can undo everything.
+It sorts a messy folder while you watch, asks before it puts a file with secrets into a Confidential folder, and can undo a run.
 
 [![Papers fly out of old folders into one pile, then into new, named folders](docs/images/desk.gif)](agents/file-organizer/)
 
