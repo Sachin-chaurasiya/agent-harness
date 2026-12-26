@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Source of docs/images/harness-*.png. Open with ?part=loop|tools|permission|see|memory|limits|recovery|showing|testing&theme=dark, screenshot #art at 2x. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Archivo; src: url(../../agents/file-organizer/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2); font-weight: 100 900; font-stretch: 62% 125%; }
+body { margin: 0; }
+#art { --bg: #d3e2d9; --ink: #13271f; --soft: #40584d; --line: #13271f; width: 1200px; height: 610px; position: relative; background: var(--bg); color: var(--ink); font: 600 19px/1.25 Archivo, sans-serif; overflow: hidden; }
+#art.dark { --bg: #12302a; --ink: #eaf3ed; --soft: #a9c4b7; --line: #eaf3ed; }
+#art > * { position: absolute; box-sizing: border-box; }
+.tab { left: 262px; top: 46px; width: 300px; height: 70px; background: #d69f22; border-radius: 16px 22px 0 0; color: #13271f; font: 800 26px/1 Archivo; font-stretch: 112%; padding: 17px 24px; }
+.folder { left: 262px; top: 96px; width: 906px; height: 476px; background: #f2bf45; border-radius: 0 20px 20px 20px; }
+.box { background: #fff; color: #13271f; border-radius: 8px; padding: 14px 16px; width: 176px; height: 116px; }
+.box b, .rail b { display: block; font-weight: 800; font-size: 21px; font-stretch: 104%; margin-bottom: 5px; }
+.box, .rail { font-weight: 500; font-size: 17px; }
+.model { background: #2146d0; color: #fff; border-radius: 58px; text-align: center; padding-top: 26px; }
+.paper { width: 178px; height: 150px; background: #fff; color: #13271f; padding: 20px 18px; clip-path: polygon(0 0, 82% 0, 100% 21%, 100% 100%, 0 100%); font-weight: 500; font-size: 17px; }
+.paper b { display: block; font-weight: 800; font-size: 22px; margin-bottom: 6px; }
+.rail { top: 454px; height: 92px; width: 166px; border-radius: 4px 12px 8px 8px; padding: 12px 14px; color: #13271f; font-size: 16px; line-height: 1.2; }
+.rail b { font-size: 18px; margin-bottom: 3px; }
+svg { inset: 0; } svg text { font: 700 18px Archivo; }
+.focus .part:not(.on) { opacity: .32; } .on.box, .on.rail { outline: 6px solid #cf3a2b; }
+</style>
+<div id="art">
+  <div class="tab">The harness</div><div class="folder"></div>
+  <div class="paper" style="left:34px;top:150px"><b>Your task</b>“Sort this messy folder”</div>
+  <div class="paper" style="left:34px;top:392px"><b>The result</b>Done, or an honest “not finished”</div>
+  <div class="box part see" style="left:296px;top:150px"><b>What it sees</b>The task and all that has happened</div>
+  <div class="box model part" style="left:524px;top:150px"><b>The model</b>Picks the next step</div>
+  <div class="box part permission" style="left:752px;top:150px"><b>Permission</b>Ask a person when it matters</div>
+  <div class="box part tools" style="left:966px;top:150px"><b>Tools</b>The code that really acts</div>
+  <svg width="1200" height="610" fill="none" stroke="#13271f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g class="part"><path stroke="var(--line)" stroke-linecap="butt" d="M216 208h46"/><path d="M262 208h24m-9-8 9 8-9 8"/><path d="M476 208h38m-9-8 9 8-9 8M704 208h38m-9-8 9 8-9 8M932 208h24m-9-8 9 8-9 8"/></g>
+    <g class="part loop"><path d="M1054 270v64q0 24-24 24H630M594 358H408q-24 0-24-24v-54m-9 9 9-9 9 9"/><text x="650" y="345" fill="#13271f" stroke="none">The result goes back, and around again</text></g>
+    <!-- The gap in the loop above lets this line cross it: only the model ends the run. -->
+    <g class="part"><path stroke-linecap="butt" d="M612 270v140q0 20-20 20H262"/><path stroke="var(--line)" d="M262 430h-36m9-8-9 8 9 8"/><text x="290" y="417" fill="#13271f" stroke="none">No more tools needed</text></g>
+  </svg>
+  <div class="rail part memory" style="left:296px;background:#8fd0b0"><b>Memory</b>Kept between runs</div>
+  <div class="rail part limits" style="left:472px;background:#f4a08b"><b>Limits</b>When to stop</div>
+  <div class="rail part recovery" style="left:648px;background:#92bdf0"><b>Recovery</b>Undo and continue</div>
+  <div class="rail part showing" style="left:824px;background:#c3aeea"><b>Showing work</b>So people can trust it</div>
+  <div class="rail part testing" style="left:1000px;width:142px;background:#fff"><b>Testing</b>With no model</div>
+</div>
+<script>
+const q = new URLSearchParams(location.search), art = document.getElementById('art');
+art.classList.toggle('dark', q.get('theme') === 'dark');
+if (q.get('part')) { art.classList.add('focus'); document.querySelectorAll('.' + q.get('part')).forEach(el => el.classList.add('on')); }
+</script>
