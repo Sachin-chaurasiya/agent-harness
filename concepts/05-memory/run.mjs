@@ -14,10 +14,19 @@ const model = chooseModel([
   'With your travel photos and notes, since they belong to the same trip.',
 ]);
 
+// Prints what the model is really sent, so you can see the memory arrive instead of taking the answer's word for it.
+const watched = request => {
+  if (request.messages.length === 1) {
+    const notes = request.system.split('\n').filter(line => line.startsWith('- '));
+    console.log(`  sent to the model from memory: ${notes.join(' ') || 'nothing'}`);
+  }
+  return model(request);
+};
+
 // Each run is a brand new conversation. Only the memory file connects them.
 const run = async task => {
   const { answer } = await runAgent({
-    model, task,
+    model: watched, task,
     system: await memory.system('You help organize files. Answer in one or two sentences.'),
     tools: { remember: memory.tool },
     log: (name, input) => console.log(`  tool: ${name} ${JSON.stringify(input)}`),
