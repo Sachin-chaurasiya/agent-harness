@@ -41,6 +41,6 @@ The model was asked equally often both times, because it can put many calls in o
 
 ## In a real agent
 
-The [file organizer](../../agents/file-organizer/) took 112 seconds to sort 48 files. Telling the model to "put many calls in one reply" had not helped. Adding a `move_files` tool brought it to 67 seconds.
+The [file organizer](../../agents/file-organizer/) took 112 seconds to sort 48 files. Telling the model to "put many calls in one reply" had not helped. With a `move_files` tool it took 67. Those are single runs, not a careful measurement.
 
 Before: [1. The agent loop](../01-agent-loop/). Next: [3. Permission](../03-permission/)
