@@ -1,0 +1,21 @@
+{
+  "name": "agent-harness",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lesson:1": "node concepts/01-agent-loop/run.mjs",
+    "lesson:2": "node concepts/02-tools/run.mjs",
+    "lesson:3": "node concepts/03-permission/run.mjs",
+    "lesson:4": "node concepts/04-what-it-sees/run.mjs",
+    "lesson:5": "node concepts/05-memory/run.mjs",
+    "lesson:6": "node concepts/06-limits/run.mjs",
+    "lesson:7": "node concepts/07-recovery/run.mjs",
+    "lesson:8": "node concepts/08-showing-work/run.mjs",
+    "lesson:9": "node concepts/09-testing/run.mjs",
+    "test": "node --test \"concepts/**/*.test.mjs\""
+  }
+}
