@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>File organizer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 7a3 3 0 0 1 3-3h7l3 4h12a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z' fill='%23f2bf45'/%3E%3Cpath d='M9 15h14v3H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <button type="button" class="brand" id="go-home">File organizer</button>
+  <nav aria-label="App">
+    <button type="button" class="quiet" id="open-prefs">Preferences</button>
+    <button type="button" class="quiet" id="open-runs">Past runs</button>
+  </nav>
+</header>
+<div id="offline" class="banner" role="alert" hidden></div>
+<main>
+  <section id="home" hidden>
+    <div class="pitch">
+      <h1 tabindex="-1">Put a messy folder in order</h1>
+      <p>The AI looks through your files, makes folders that fit them and puts every file away. You watch it happen, and you can undo all of it.</p>
+      <div id="home-note"></div>
+    </div>
+    <form id="pick" class="bigfolder" novalidate>
+      <div class="sheets" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="front">
+        <div class="sticker">
+          <label for="directory">Folder to organize</label>
+          <input id="directory" name="directory" list="folder-names" value="Downloads" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="directory-error">
+          <datalist id="folder-names"></datalist>
+        </div>
+        <p id="directory-error" class="field-error" role="alert"></p>
+        <button class="primary" id="look">Look inside</button>
+      </div>
+    </form>
+    <div id="places" class="places"></div>
+  </section>
+
+  <section id="work" hidden>
+    <div class="desk">
+      <div class="status">
+        <p class="where" id="where"></p>
+        <h1 id="headline" tabindex="-1"></h1>
+        <p id="detail"></p>
+        <progress id="progress" aria-label="Files put away" hidden></progress>
+        <p id="left"></p>
+        <div class="actions" id="actions"></div>
+        <p class="field-error" id="action-error" role="alert"></p>
+      </div>
+      <div class="compare" id="compare" role="group" aria-label="Compare" hidden>
+        <button type="button" id="before" aria-pressed="false">Before</button>
+        <button type="button" id="after" aria-pressed="true">After</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="pile" id="pile"></div>
+        <div id="card"></div>
+        <h2 class="hush" id="folders-title">Folders</h2>
+        <ul class="folders" id="folders" aria-labelledby="folders-title"></ul>
+        <div class="papers" id="papers" aria-hidden="true"></div>
+      </div>
+      <div id="facts"></div>
+    </div>
+    <aside class="log" id="log" aria-labelledby="log-title" hidden>
+      <h2 id="log-title">What happened</h2>
+      <ol id="log-list" tabindex="0" aria-labelledby="log-title"></ol>
+    </aside>
+  </section>
+</main>
+<dialog id="drawer" aria-labelledby="drawer-title">
+  <header><h2 id="drawer-title"></h2><form method="dialog"><button class="quiet">Close</button></form></header>
+  <div id="drawer-body"></div>
+</dialog>
+<p id="say" class="hush" aria-live="polite"></p>
+<p id="say-now" class="hush" aria-live="assertive"></p>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
