@@ -1,0 +1,64 @@
+# Agent Harness
+
+**Learn how AI agents really work by building the part around the model.**
+
+An AI model can only read text and write text. The *harness* is the code around it that turns that into an agent: it runs the tools, asks for permission, remembers, stops in time and cleans up when things go wrong. This repository teaches it one small idea at a time, then shows the ideas working together in complete agents.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/harness-dark.png">
+  <img alt="Your task goes into the harness. The harness shows the model what has happened, the model picks the next step, permission is checked, a tool acts, and the result goes back around until no more tools are needed. Memory, limits, recovery, showing work and testing support the loop." src="docs/images/harness-light.png">
+</picture>
+
+## Start in two minutes
+
+You need [Node.js](https://nodejs.org) 22 or newer. There is nothing to install and no key is required.
+
+```bash
+git clone https://github.com/Sachin-chaurasiya/agent-harness.git
+cd agent-harness
+npm run lesson:1
+```
+
+Without a key, prepared replies stand in for the model. To use a real one, copy `.env.example` to `.env` and add an [Anthropic API key](https://platform.claude.com/). A run of the lessons makes only a handful of small requests.
+
+## Learn one idea at a time
+
+Each lesson is a short read and a few small files. They call the model directly, with no framework, so nothing is hidden.
+
+| Lesson | The question it answers |
+| --- | --- |
+| [1. The agent loop](concepts/01-agent-loop/) | What makes a model an agent? |
+| [2. Tools](concepts/02-tools/) | Why does the shape of a tool matter as much as the prompt? |
+| [3. Permission](concepts/03-permission/) | How do you stop an agent before it does something you can't take back? |
+| [4. What the model sees](concepts/04-what-it-sees/) | What should a model never get to read? |
+| [5. Memory](concepts/05-memory/) | How does an agent know what you told it last week? |
+| [6. Limits](concepts/06-limits/) | When should it stop, and what about the work that is left? |
+| [7. Recovery](concepts/07-recovery/) | What if it did the wrong thing, or stopped halfway? |
+| [8. Showing the work](concepts/08-showing-work/) | How do you let people trust something they can't see? |
+| [9. Testing](concepts/09-testing/) | How do you test something that answers differently every time? |
+
+## See the ideas in a real agent
+
+### [File organizer](agents/file-organizer/)
+
+It sorts a messy folder while you watch, asks before touching files that hold secrets, and can undo everything.
+
+[![Papers fly out of old folders into one pile, then into new, named folders](docs/images/desk.gif)](agents/file-organizer/)
+
+<sub>Recorded with made-up files and a stand-in model. With Claude, 48 files take about a minute.</sub>
+
+Every agent here comes with two things most examples leave out: a **harness card**, which sums up its loop, tools, permissions, memory and limits on one page, and **what broke**, the mistakes made while building it and what they taught.
+
+## Find your way around
+
+```
+concepts/     one idea per folder: read it, run it, break it
+agents/       complete agents, each runs on its own
+docs/         pictures and their sources
+```
+
+## Take part
+
+Questions, corrections and new lessons are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains what makes a good lesson or agent.
+
+[MIT licensed](LICENSE).
