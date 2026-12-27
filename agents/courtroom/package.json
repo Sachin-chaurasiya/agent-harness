@@ -1,0 +1,13 @@
+{
+  "name": "courtroom-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node run.mjs",
+    "example": "node run.mjs --example",
+    "test": "node --test"
+  }
+}
