@@ -29,10 +29,11 @@ The ideas here are not tied to one company. Every model needs a loop, tools, per
 | --- | --- | --- | --- |
 | **Lessons** | Yes | Not yet | Not yet |
 | **File organizer** | Yes, and tested with Claude | Built in, not yet tried with a real key | Built in, not yet tried with a real model |
+| **Courtroom** | Yes, and tested with Claude | Not yet | Not yet |
 
 For the lessons, copy `.env.example` to `.env` and add an [Anthropic API key](https://platform.claude.com/). They make only a handful of small requests. The [file organizer's page](agents/file-organizer/README.md#choose-a-model) shows how to choose a model there.
 
-Want another provider in the lessons? Each one has its own message format, and [concepts/model.mjs](concepts/model.mjs) is the one place that calls the model. Translating to and from that format there is enough. The loop does not have to change.
+Want another provider in the lessons and the courtroom? Each one has its own message format, and [concepts/model.mjs](concepts/model.mjs) is the one place that calls the model. Translating to and from that format there is enough. The loop does not have to change.
 
 ## Learn one idea at a time
 
@@ -50,7 +51,7 @@ Each lesson is a short read and a few small files. They call the model directly,
 | [8. Showing the work](concepts/08-showing-work/) | How do you let people trust something they can't see? |
 | [9. Testing](concepts/09-testing/) | How do you test something that answers differently every time? |
 
-## See the ideas in a real agent
+## See the ideas in real agents
 
 ### [File organizer](agents/file-organizer/)
 
@@ -59,6 +60,16 @@ It sorts a messy folder while you watch, asks before it puts a file with secrets
 [![Papers fly out of old folders into one pile, then into new, named folders](docs/images/desk.gif)](agents/file-organizer/)
 
 <sub>Recorded with made-up files and a stand-in model. With Claude, 48 files take about a minute.</sub>
+
+### [Courtroom](agents/courtroom/)
+
+Bring a hard choice. Two agents argue opposite sides with evidence from the web, and a judge rules. The referee is plain code: a quote counts only if it really is on the page. It is built on the loop from lesson 1, with nothing to install.
+
+Watch a made-up case, no key needed:
+
+```bash
+npm --prefix agents/courtroom run example
+```
 
 Every agent here comes with two things most examples leave out: a **harness card**, which sums up its loop, tools, permissions, memory and limits on one page, and **what broke**, the mistakes made while building it and what they taught.
 
