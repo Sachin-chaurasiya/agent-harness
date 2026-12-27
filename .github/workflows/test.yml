@@ -7,8 +7,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         node: ['22.9.0', 22, 24]
+        include:
+          - { os: macos-latest, node: 24 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
@@ -22,8 +24,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         node: ['22.9.0', 24]
-    runs-on: macos-latest
+        include:
+          - { os: macos-latest, node: 24 }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     defaults:
       run: { working-directory: agents/file-organizer }
