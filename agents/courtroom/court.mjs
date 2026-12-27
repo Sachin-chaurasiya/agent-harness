@@ -112,7 +112,7 @@ const until = (done, model) => async request => done() ? { stop_reason: 'end_tur
 
 const listed = points => points.map(({ id, claim, quote, context, url, published }) => ({ id, claim, quote, words_around_it: context, url, published }));
 
-export async function runCase({ question, sides, situation = '', models, search, feed, askPerson = async () => '', signal = new AbortController().signal, judgeReadsFirst = Math.random() < 0.5 ? 'A' : 'B', wait = 2000 }) {
+export async function runCase({ question, sides, situation = '', models, search, feed, askPerson = async () => '', signal = new AbortController().signal, wait = 2000 }) {
   const usage = { input: 0, output: 0 };
   const stop = new AbortController();
   const either = AbortSignal.any([signal, stop.signal]);
@@ -160,12 +160,32 @@ export async function runCase({ question, sides, situation = '', models, search,
     const evidence = people.flatMap(({ points }) => points);
     if (!evidence.length) return end('no evidence');
 
-    const ruling = await judge({ about, fact, silent, evidence, people, first: judgeReadsFirst, model: steady(models.judge, either, usage, wait), feed });
+    feed.add({ type: 'judging' });
+    // The side a judge reads first has an edge, so it reads the evidence twice, once in each order.
+    const model = steady(models.judge, either, usage, wait);
+    const ruling = agree(await Promise.all(['A', 'B'].map(first => judge({ about, fact, silent, evidence, people, first, model, feed }))));
     return ruling ? end('ruled', { ruling: { ...ruling, silent } }) : end('no ruling');
   } catch (error) {
+    stop.abort(error);
     if (signal.aborted) return end('stopped');
-    return end('failed', { reason: (stop.signal.reason ?? error).message });
+    return end('failed', { reason: stop.signal.reason.message });
   }
+}
+
+// Two readings that disagree mean the evidence doesn't settle it, however sure each one sounds.
+function agree([one, two]) {
+  if (!one || !two) return;
+  if (one.winner === two.winner) return one;
+  const unsure = [one, two].find(({ winner }) => winner === 'unclear') ?? one;
+  return {
+    winner: 'unclear',
+    still_unclear: unsure.still_unclear,
+    // What would change one ruling says nothing about the other.
+    would_change_it: unsure.winner === 'unclear' ? unsure.would_change_it : undefined,
+    summary: 'The judge read the same evidence twice, starting with a different side each time, and did not reach the same ruling. So the evidence does not settle this.',
+    reasons: [...one.reasons, ...two.reasons.filter(({ point }) => !one.reasons.some(reason => reason.point === point))],
+    readings: [one, two].map(({ winner, summary }, i) => ({ first: 'AB'[i], winner, summary })),
+  };
 }
 
 async function judge({ about, fact, silent, evidence, people, first, model, feed }) {
@@ -188,13 +208,10 @@ async function judge({ about, fact, silent, evidence, people, first, model, feed
       return 'The ruling stands.';
     },
   };
-  // Which side comes first could sway the judge, so it changes from case to case.
   const order = first === 'A' ? people : people.toReversed();
   const task = [`The decision: ${about}`, fact && `The person added: ${JSON.stringify(fact)}`,
     ...order.map(({ letter, name, points, answers }) => `Side ${letter} argues for "${name}".\nAccepted points: ${JSON.stringify(listed(points))}\nAnswers, without evidence: ${JSON.stringify(answers)}`),
     silent.length && `These sides did not answer what the person added: ${silent.join(', ')}.`].filter(Boolean).join('\n\n');
-  feed.add({ type: 'judging' });
-
   const done = () => ruling || refused >= 2;
   for (const reminder of ['', '\n\nYou must give your ruling with the rule tool.'])
     if (!done()) await runAgent({ model: until(done, model), system: JUDGE, task: task + reminder, tools: { rule }, maxSteps: 4 });

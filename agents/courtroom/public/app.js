@@ -141,7 +141,7 @@ const happen = {
   },
   fact({ fact }) { state.fact = fact; },
   judging() {
-    $('#status').textContent = 'The judge is reading the evidence';
+    $('#status').textContent = 'The judge is reading the evidence, twice';
     both('Has made its case');
     tell('Both sides are done. The judge is reading the evidence.');
   },
@@ -179,7 +179,7 @@ function showRuling({ outcome, ruling, reason }) {
     el('p', { className: 'asked' }, state.question, state.fact && ` You added: ${state.fact}`),
     heading,
     el('div', { className: 'say' }, el('p', {}, summary),
-      ruling && el('dl', {}, el('div', {}, el('dt', {}, 'What would change this'), el('dd', {}, ruling.would_change_it)), el('div', {}, el('dt', {}, 'Still unclear'), el('dd', {}, ruling.still_unclear)),
+      ruling && el('dl', {}, ...(ruling.readings ?? []).map(({ first, winner: said, summary: words }) => el('div', {}, el('dt', {}, `Reading “${nameOf(first)}” first, it ${said === 'unclear' ? 'found it unclear' : `ruled for “${nameOf(said)}”`}`), el('dd', {}, words))), ruling.would_change_it && el('div', {}, el('dt', {}, 'What would change this'), el('dd', {}, ruling.would_change_it)), el('div', {}, el('dt', {}, 'Still unclear'), el('dd', {}, ruling.still_unclear)),
         ruling.silent.length > 0 && el('div', {}, el('dt', {}, 'Left unanswered'), el('dd', {}, `${ruling.silent.map(side => `“${nameOf(side)}”`).join(' and ')} did not answer what you added.`))),
       el('div', { className: 'next' }, again, whole),
       ruling && el('p', { className: 'fine' }, 'The referee proves that each quote is on its page. It can’t prove that the page is right.')),

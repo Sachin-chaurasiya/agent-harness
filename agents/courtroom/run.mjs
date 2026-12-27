@@ -63,8 +63,9 @@ const show = {
     }[outcome]}`, 'bold');
     say(`\nRuling: ${ruling.winner === 'unclear' ? 'unclear' : `${ruling.winner}, ${clean(sides[ruling.winner === 'A' ? 0 : 1])}`}`, 'bold');
     say(`${clean(ruling.summary)}\n`);
+    for (const { first, winner, summary } of ruling.readings ?? []) say(`Reading ${first} first, it ${winner === 'unclear' ? 'found it unclear' : `ruled for ${winner}`}: ${clean(summary)}\n`);
     for (const { point, why } of ruling.reasons) say(`${point} ${clean(why)}`);
-    say(`\nWould change it: ${clean(ruling.would_change_it)}\nStill unclear:   ${clean(ruling.still_unclear)}`);
+    say(`${ruling.would_change_it ? `\nWould change it: ${clean(ruling.would_change_it)}` : ''}\nStill unclear:   ${clean(ruling.still_unclear)}`);
     say('\nThe referee proves that each quote is on its page. It can\'t prove that the page is right.', 'dim');
   },
 };

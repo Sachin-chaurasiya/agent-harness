@@ -72,16 +72,29 @@ const replies = {
   }]]],
 };
 
+// The judge reads the evidence twice, at the same time. Each reading gets the same prepared replies.
+export function bothReadings(script) {
+  const readings = {};
+  const model = request => {
+    const task = request.messages[0].content;
+    const first = task.indexOf('Side A argues') < task.indexOf('Side B argues') ? 'A' : 'B';
+    readings[first] ??= scripted(Array.isArray(script) ? script : script[first]);
+    model.requests.push(structuredClone(request));
+    return readings[first](request);
+  };
+  model.requests = [];
+  return model;
+}
+
 export const example = {
   question: 'Should we split our app into microservices?',
   sides: ['Split it up', 'Keep one app'],
   situation: 'Five people, one product, two years old. Releases are slow because the tests take 40 minutes.',
   fact: 'Nobody on the team has run servers before.',
-  judgeReadsFirst: 'A',
   search: async ({ query }) => PAGES[query] ?? [],
   // The pause only makes it possible to follow along.
   models: (pause = 0) => Object.fromEntries(Object.entries(replies).map(([who, script]) => {
-    const model = scripted(script);
+    const model = who === 'judge' ? bothReadings(script) : scripted(script);
     return [who, async request => { await delay(pause); return model(request); }];
   })),
 };

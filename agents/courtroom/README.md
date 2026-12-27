@@ -4,7 +4,7 @@
 
 ![Two agents search in their own rooms. Accepted quotes slide into the middle, an invented one is struck out and sent back, and the winning side's color fills the page](../../docs/images/court.gif)
 
-<sub>The made-up case that comes with it, played with prepared replies. A real one takes about 30 seconds.</sub>
+<sub>The made-up case that comes with it, played with prepared replies. A real one takes about 40 seconds.</sub>
 
 ```
   your question, two answers, your situation
@@ -19,7 +19,8 @@
             \         /
              REFEREE
                  |
-              JUDGE                 can't search, sees only what was accepted
+              JUDGE                 can't search, sees only what was accepted,
+                 |                  and reads it twice, once in each order
                  |
    a ruling, what would change it, and what is still unclear
 ```
@@ -54,7 +55,7 @@ Copy `.env.example` to `.env` in the main folder of this repository, and fill in
 | `ANTHROPIC_API_KEY` | The two sides and the judge. Uses Claude Sonnet 5.6 unless you set `MODEL_ID`. |
 | `EXA_API_KEY` | Searching the web with [Exa](https://exa.ai/) |
 
-Then run `npm start`, or `npm run terminal` to stay in the terminal. A case took about 30 seconds and cost about $0.25 when we measured it (seven cases, December 2026, list prices). The lessons use the same `.env`, so they will call Claude too.
+Then run `npm start`, or `npm run terminal` to stay in the terminal. A case took 35 to 40 seconds and cost about $0.30 when we measured it (four cases, December 2026, list prices). The lessons use the same `.env`, so they will call Claude too.
 
 What leaves your computer: your question, your situation and anything you add go to Anthropic. Parts of them can end up in searches sent to Exa, which [says](https://exa.ai/privacy-policy) it may use searches to improve and train its models. Leave out names and secrets.
 
@@ -63,7 +64,7 @@ What leaves your computer: your question, your situation and anything you add go
 | Part | How this agent does it |
 | --- | --- |
 | **Built with** | The [loop from lesson 1](../../concepts/01-agent-loop/), unchanged. No packages. |
-| **Loop** | Five short runs: each side in round 1, each side in round 2, then the judge. The two sides run at the same time. |
+| **Loop** | Six short runs: each side in round 1, each side in round 2, then the judge twice, starting with a different side each time. If its two rulings disagree, the case is unclear. |
 | **Tools** | Sides: search, hand in a point, and in round 2 answer a point. Judge: give the ruling. |
 | **What it sees** | Sides read short passages, while the code keeps the full page to check quotes against. Neither side sees the other's searches or thrown-out quotes. The judge sees only accepted points, the words around each quote, and the answers. |
 | **Permission** | None needed. The agents can search and hand in text. They can't touch files or send anything else. |
@@ -71,20 +72,21 @@ What leaves your computer: your question, your situation and anything you add go
 | **Limits** | Round 1: 3 searches and 3 points a side. Round 2: 2 and 2. Code does the counting. Each side also has a budget of 200,000 tokens. |
 | **Recovery** | One retry when the model fails. If a side still fails, there is no ruling, because a case with one side isn't fair. You can stop a case at any time. |
 | **Showing work** | Every search, accepted point, thrown-out quote and answer appears as it happens, in the page or the terminal. Reloading the page brings back the whole case. |
-| **Testing** | 28 tests that run in about a second with no key |
+| **Testing** | 29 tests that run in about a second with no key |
 
 **Known weak spots**
 
 - **A real quote can still mislead.** The referee proves that the words are on the page. It can't prove that the page is right, or that the claim says no more than the quote does.
 - **A good argument isn't the right answer.** Read what is still unclear before you act, and don't use this for medical, legal or financial decisions.
 - **Pages can try to give the AI orders.** We planted a page that did. Neither side used it, and when we put it in front of the judge three times, the judge ignored it. That is a good sign, not a guarantee.
-- **On a close question, the ruling can flip.** We asked "TypeScript or plain JavaScript?" twice for the same team. One case ruled for TypeScript, the other for JavaScript, and neither said "unclear". A question with a clear answer gave the same ruling six times out of six. If a choice matters, run it more than once, and trust the evidence more than the verdict.
+- **A close question can still get different rulings.** The same question ended as "unclear" twice and with a winner once, because each case finds different evidence. If a choice matters, run it more than once, and trust the evidence more than the verdict.
 - **Only tried with Claude Sonnet 5.6**, and in English.
 
 ## What broke, and what it taught
 
 - **Claude misquoted a page by one letter.** The page said "Everything I describe here". The quote said "described". Everything else in the sentence was right, and no reader would have noticed. A check in code did. Of 61 quotes in six cases, it was the only one thrown out.
 - **A quote can be on the page and still lie.** "Able to scale" is on a page that says "unable to scale", if you only compare letters. A quote must now begin and end on whole words and numbers, and the judge sees the words around it.
+- **The judge favored the side it read first.** We had it rule 40 times on "TypeScript or plain JavaScript?". On the same evidence, TypeScript won 20 times out of 20 when it was read first, and 7 out of 20 when it was read second. Choosing the order at random had only hidden this. Now the judge reads the evidence in both orders, and if the two rulings disagree, the answer is "unclear".
 - **We paid for goodbyes.** After its last point, each side was asked once more, only to say it was finished. That was nearly half of the text the model read. The code now ends a round when there is nothing left to do, and a case went from about $0.35 to $0.25.
 - **The first test of a planted page proved nothing.** Neither side picked it, so the judge never saw it. To test a danger, put it where it can do harm.
 

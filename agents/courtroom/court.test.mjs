@@ -4,7 +4,7 @@ import { createFeed } from '../../concepts/08-showing-work/feed.mjs';
 import { scripted } from '../../concepts/model.mjs';
 import { LIMITS, runCase } from './court.mjs';
 import { exa } from './exa.mjs';
-import { example } from './example.mjs';
+import { bothReadings, example } from './example.mjs';
 
 const REAL = 'Our releases became slower for a whole year after the change';
 const page = { url: 'https://example.com/a', title: 'A year later', passages: [REAL], text: `We tried it. ${REAL}. Then it got better.` };
@@ -14,7 +14,7 @@ const rule = (winner, ...points) => ['rule', { winner, summary: 'Do it.', reason
 
 async function hold({ A = ['Nothing.', 'Nothing.'], B = ['Nothing.', 'Nothing.'], judge = [[rule('A', 'A1')]], ...more } = {}) {
   const make = replies => typeof replies === 'function' ? replies : scripted(replies);
-  const models = { A: make(A), B: make(B), judge: make(judge) };
+  const models = { A: make(A), B: make(B), judge: bothReadings(judge) };
   const feed = createFeed();
   const result = await runCase({ question: 'Split it?', sides: ['Split', 'Keep'], models, feed, search: async () => [page], wait: 0, ...more });
   return { ...result, models, events: feed.events, of: type => feed.events.filter(event => event.type === type) };
@@ -82,6 +82,23 @@ test('a ruling that names missing evidence is refused, and twice ends the case',
   const A = [[look], [point()], 'Done.', 'Done.'];
   assert.equal((await hold({ A, judge: [[rule('A', 'A9')], [rule('A', 'A1')]] })).outcome, 'ruled');
   assert.equal((await hold({ A, judge: [[rule('A', 'A9')], [rule('B', 'A1')]] })).outcome, 'no ruling');
+});
+
+test('the judge reads the evidence in both orders, and two different rulings make it unclear', async () => {
+  const both = { A: [[look], [point()], 'Done.', 'Done.'], B: [[look], [point('We tried it. Our releases became slower for a whole year')], 'Done.', 'Done.'] };
+  const agreed = await hold({ ...both, judge: [[rule('A', 'A1')]] });
+  assert.equal(agreed.ruling.winner, 'A');
+  assert.equal(agreed.ruling.readings, undefined);
+  const first = agreed.models.judge.requests.map(({ messages: [{ content }] }) => content.indexOf('Side A argues') < content.indexOf('Side B argues'));
+  assert.deepEqual(first.sort(), [false, true]);
+
+  for (const other of [rule('B', 'B1'), rule('unclear')]) {
+    const { outcome, ruling } = await hold({ ...both, judge: { A: [[rule('A', 'A1')]], B: [[other]] } });
+    assert.deepEqual([outcome, ruling.winner], ['ruled', 'unclear']);
+    assert.equal(ruling.would_change_it, other[1].winner === 'unclear' ? '-' : undefined);
+    assert.deepEqual(ruling.readings.map(({ first, winner }) => [first, winner]), [['A', 'A'], ['B', other[1].winner]]);
+  }
+  assert.equal((await hold({ ...both, judge: { A: [[rule('A', 'A1')]], B: [[rule('A', 'A9')], [rule('A', 'A9')]] } })).outcome, 'no ruling');
 });
 
 test('a judge who only talks is reminded once, then there is no ruling', async () => {

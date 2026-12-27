@@ -67,7 +67,7 @@ Bring a hard choice. Two agents argue opposite sides with evidence from the web,
 
 [![Two agents search in their own rooms. Accepted quotes slide into the middle, an invented one is struck out and sent back, and the winning side's color fills the page](docs/images/court.gif)](agents/courtroom/)
 
-<sub>A made-up case with prepared replies. A real one takes about 30 seconds.</sub>
+<sub>A made-up case with prepared replies. A real one takes about 40 seconds.</sub>
 
 Watch it yourself, no key needed. Run this and open http://localhost:4174:
 
