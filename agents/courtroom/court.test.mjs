@@ -137,7 +137,9 @@ test('a failed search is news for the side, but a refused key ends the case', as
 
 test('the model reads short passages while the full page stays with the referee', async () => {
   const body = { results: [{ url: 'https://example.com/a', title: null, publishedDate: '2026-01-02T00:00:00Z', highlights: ['We tried it.'], text: page.text }, { url: 'javascript:alert(1)', text: 'x' }] };
-  const { models, of } = await hold({ A: [[look], [point()], 'Done.', 'Done.'], search: exa({ key: 'k', fetch: async () => Response.json(body) }) });
+  let sent;
+  const { models, of } = await hold({ A: [[['search', { query: 'teams', objective: 'first-hand accounts' }]], [point()], 'Done.', 'Done.'], search: exa({ key: 'k', fetch: async (url, options) => { sent = JSON.parse(options.body); return Response.json(body); } }) });
+  assert.deepEqual([sent.query, sent.objective], ['teams', 'first-hand accounts']);
   const given = JSON.parse(models.A.requests[1].messages.at(-1).content[0].content).pages;
   assert.deepEqual(given, [{ page: 1, url: 'https://example.com/a', title: 'https://example.com/a', published: '2026-01-02', passages: ['We tried it.'] }]);
   assert.equal(of('accepted').length, 1);

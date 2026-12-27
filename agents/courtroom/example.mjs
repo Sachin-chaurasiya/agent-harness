@@ -23,7 +23,7 @@ const PAGES = {
   ],
 };
 
-const search = query => ['search', { query }];
+const search = query => ['search', { query, objective: 'First-hand accounts from small teams, with numbers. Leave out companies selling a tool.' }];
 const point = (page, claim, quote) => ['hand_in_point', { claim, page, quote }];
 const [faster, failures, regrets, tests, before] = Object.keys(PAGES);
 
@@ -78,7 +78,7 @@ export const example = {
   situation: 'Five people, one product, two years old. Releases are slow because the tests take 40 minutes.',
   fact: 'Nobody on the team has run servers before.',
   judgeReadsFirst: 'A',
-  search: async query => PAGES[query] ?? [],
+  search: async ({ query }) => PAGES[query] ?? [],
   // The pause only makes it possible to follow along.
   models: (pause = 0) => Object.fromEntries(Object.entries(replies).map(([who, script]) => {
     const model = scripted(script);

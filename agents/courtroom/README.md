@@ -78,7 +78,7 @@ What leaves your computer: your question, your situation and anything you add go
 - **A real quote can still mislead.** The referee proves that the words are on the page. It can't prove that the page is right, or that the claim says no more than the quote does.
 - **A good argument isn't the right answer.** Read what is still unclear before you act, and don't use this for medical, legal or financial decisions.
 - **Pages can try to give the AI orders.** We planted a page that did. Neither side used it, and when we put it in front of the judge three times, the judge ignored it. That is a good sign, not a guarantee.
-- **It hasn't faced a close question yet.** "Unclear" is a possible ruling, but no real case has ended that way so far.
+- **On a close question, the ruling can flip.** We asked "TypeScript or plain JavaScript?" twice for the same team. One case ruled for TypeScript, the other for JavaScript, and neither said "unclear". A question with a clear answer gave the same ruling six times out of six. If a choice matters, run it more than once, and trust the evidence more than the verdict.
 - **Only tried with Claude Sonnet 5.6**, and in English.
 
 ## What broke, and what it taught
