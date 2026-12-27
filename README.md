@@ -11,7 +11,7 @@ An AI model can ask for something to be done, but it can't do it. The *harness* 
 
 ## Start in two minutes
 
-You need [Node.js](https://nodejs.org) 22.9 or newer. There is nothing to install and no key is required.
+You need [Node.js](https://nodejs.org) 22.9 or newer (`node -v` shows yours). There is nothing to install and no key is required.
 
 ```bash
 git clone https://github.com/Sachin-chaurasiya/agent-harness.git
@@ -19,7 +19,7 @@ cd agent-harness
 npm run lesson:1
 ```
 
-Without a key, prepared replies stand in for the model, so you can finish every lesson for free.
+Without a key, prepared replies stand in for the model, so you can finish every lesson for free. If `ANTHROPIC_API_KEY` is already set in your shell, the lessons use it, and say so.
 
 ## Use the model you like
 
@@ -31,7 +31,7 @@ The ideas here are not tied to one company. Every model needs a loop, tools, per
 | **File organizer** | Yes, and tested with Claude | Built in, not yet tried with a real key | Built in, not yet tried with a real model |
 | **Courtroom** | Yes, and tested with Claude | Not yet | Not yet |
 
-For the lessons, copy `.env.example` to `.env` and add an [Anthropic API key](https://platform.claude.com/). They make only a handful of small requests. The [file organizer's page](agents/file-organizer/README.md#choose-a-model) shows how to choose a model there.
+For the lessons, copy `.env.example` to `.env` in this folder and add an [Anthropic API key](https://platform.claude.com/). They make only a handful of small requests. The [file organizer's page](agents/file-organizer/README.md#choose-a-model) shows how to choose a model there. It has its own `.env` file.
 
 Want another provider in the lessons and the courtroom? Each one has its own message format, and [concepts/model.mjs](concepts/model.mjs) is the one place that calls the model. Translating to and from that format there is enough. The loop does not have to change.
 

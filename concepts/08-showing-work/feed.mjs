@@ -3,7 +3,11 @@ export function createFeed() {
   const events = [], viewers = new Set();
   return {
     events,
-    add(event) { events.push(event); for (const viewer of viewers) viewer(event); },
+    add(event) {
+      events.push(event);
+      // A screen that breaks must not disturb the work.
+      for (const viewer of viewers) try { viewer(event); } catch (error) { viewers.delete(viewer); console.error(error); }
+    },
     // Someone who joins late, or reloads the page, first gets everything they missed.
     watch(viewer) { events.forEach(viewer); viewers.add(viewer); return () => viewers.delete(viewer); },
   };
@@ -35,4 +39,4 @@ export function inWords({ name, input, status, error }) {
   return { started: `${now}...`, done, failed: `${failed}: ${error}` }[status];
 }
 
-export const count = (events, status) => events.filter(event => event.status === status).length;
+export const count = (events, status, name) => events.filter(event => event.status === status && (!name || event.name === name)).length;

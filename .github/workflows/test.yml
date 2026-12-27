@@ -7,15 +7,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
         node: ['22.9.0', 22, 24]
-        include:
-          - { os: macos-latest, node: 24 }
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: '${{ matrix.node }}' }
       - run: npm test
       - name: Run every lesson without a key
@@ -24,20 +21,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
         node: ['22.9.0', 24]
-        include:
-          - { os: macos-latest, node: 24 }
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     defaults:
       run: { working-directory: agents/file-organizer }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: '${{ matrix.node }}' }
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Start the app with a pretend model and open its page
+        run: |
+          MODEL_ID=pretend npm start &
+          curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-connrefused http://localhost:4173/ > /dev/null
   courtroom:
     strategy:
       fail-fast: false
@@ -48,8 +46,8 @@ jobs:
     defaults:
       run: { working-directory: agents/courtroom }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: '${{ matrix.node }}' }
       - run: npm test
       - run: npm run example < /dev/null

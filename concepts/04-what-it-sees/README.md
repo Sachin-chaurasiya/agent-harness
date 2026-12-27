@@ -22,15 +22,16 @@ The agent reads a settings file that holds a key, a password and 200 lines of cl
 - **Hide secrets.** Text that looks like a key or a password is replaced by `[hidden]`.
 - **Cut what is too long.** Everything the model reads costs time and money, on every later step too.
 - **Say so.** The model is told that something was hidden or cut. Otherwise it may treat half a file as the whole truth.
+- **Hide secrets in errors too.** The model reads those as well, and an error can quote the line that holds the password.
 - **Hide first, cut second.** Half a key at the cut no longer looks like a key, and would slip through.
 
 Patterns only catch what they know. They lower the risk; they do not remove it. If a file should never be read, refuse to read it.
 
 ## Try breaking it
 
-- Swap the two steps, so it cuts before it hides, and run `npm test`. At which lengths does the key leak?
+- Swap the two steps, so it cuts before it hides, and run `npm test`. At which length does the key start to leak?
 - Remove the `cut` message. Does a real model still mention that it saw only part of the file?
-- Write the password as "my password is correct-horse". Is it caught?
+- Write the password as "my password is correct-horse", or give it a space in the middle. Is all of it caught?
 
 ## In a real agent
 

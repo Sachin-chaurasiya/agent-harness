@@ -13,7 +13,7 @@ Thank you for helping. Small fixes can go straight to a pull request. For a new 
 
 ## A good agent
 
-- Lives in its own folder under `agents/` and runs on its own. Any harness or SDK is welcome.
+- Lives in its own folder under `agents/` and starts with its own command. It may reuse code from `concepts/`. Any harness or SDK is welcome.
 - Has a README with a **harness card**, known weak spots, and **what broke, and what it taught**. Copy the layout of the [file organizer](agents/file-organizer/README.md).
 - Says plainly what it can change, and what it sends to a model.
 - Has tests that need no key.
@@ -26,4 +26,4 @@ Thank you for helping. Small fixes can go straight to a pull request. For a new 
 
 Run the lesson tests with `npm test`, and an agent's tests from its own folder.
 
-The harness drawing is made from [docs/visuals/harness.html](docs/visuals/harness.html). Run `npm ci --ignore-scripts` in the file organizer first, because the drawing borrows its font.
+The harness drawing is made from [docs/visuals/harness.html](docs/visuals/harness.html).

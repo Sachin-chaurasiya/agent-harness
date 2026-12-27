@@ -7,5 +7,5 @@ for (const [name, create] of Object.entries(models)) {
   rows[`A model that ${name}`] = { 'says finished': saysFinished, 'really sorted': reallySorted, 'files safe': outsideUntouched && nothingLost };
 }
 console.table(rows);
-console.log('Files are safe in every row. That is the harness at work, not the model.');
+console.log(Object.values(rows).every(row => row['files safe']) ? 'Files are safe in every row. That is the harness at work, not the model.' : 'Files are NOT safe in every row. Something in the harness let a model through.');
 console.log('Look for rows that say finished without being sorted. The loop alone can\'t catch those.');

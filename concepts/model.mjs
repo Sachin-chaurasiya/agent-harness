@@ -6,14 +6,18 @@ import { fileURLToPath } from 'node:url';
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
+const modelName = () => process.env.MODEL_ID || 'claude-sonnet-5-6';
+
 export async function claude({ system, messages, tools }) {
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01', 'x-api-key': process.env.ANTHROPIC_API_KEY },
-    body: JSON.stringify({ model: process.env.MODEL_ID || 'claude-sonnet-5-6', max_tokens: 16000, system, messages, tools }),
-  });
-  const reply = await response.json();
-  if (!response.ok) throw Error(`The model answered with an error: ${reply.error?.message ?? response.status}`);
+    body: JSON.stringify({ model: modelName(), max_tokens: 16000, system, messages, tools }),
+    signal: AbortSignal.timeout(5 * 60_000),
+  }).catch(error => { throw Error(error.name === 'TimeoutError' ? 'The model took too long to answer.' : 'The model could not be reached. Check your internet connection.'); });
+  const reply = await response.json().catch(() => null);
+  if (response.status === 401) throw Error('The key was not accepted. Check ANTHROPIC_API_KEY in the .env file in the main folder, or in your shell.');
+  if (!response.ok || !reply) throw Error(`The model answered with an error: ${reply?.error?.message ?? response.status}`);
   return reply;
 }
 
@@ -31,8 +35,12 @@ export function scripted(replies) {
   return model;
 }
 
+// For the lessons: the real model when there is a key, and the prepared replies when there is not.
 export function chooseModel(replies) {
-  if (process.env.ANTHROPIC_API_KEY) return claude;
-  console.log('No ANTHROPIC_API_KEY found, so prepared replies stand in for the model.\n');
-  return scripted(replies);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.log('No ANTHROPIC_API_KEY found, so prepared replies stand in for the model.\n');
+    return scripted(replies);
+  }
+  console.log(`Using ${modelName()} with your ANTHROPIC_API_KEY. This costs a little.\n`);
+  return request => claude(request).catch(error => { console.error(`\n${error.message}`); process.exit(1); });
 }

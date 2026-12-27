@@ -26,8 +26,8 @@ An agent moves three files. In the meantime you write a new file with the same n
 
 ## Try breaking it
 
-- Undo from first to last instead of backwards, and run `npm test`. Which files end up swapped?
-- Remove the check for something in the old place. What happens to the new letter?
+- Undo from first to last instead of backwards, and run `npm test`. Which file never gets home?
+- Remove the check for something in the old place. Run the lesson. The list of files looks fine, but what does the letter say now?
 - Think of an action that can't be undone, such as sending an email. Which lesson helps there instead?
 
 ## In a real agent

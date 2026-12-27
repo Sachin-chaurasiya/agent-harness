@@ -30,3 +30,11 @@ test('a late viewer gets the past once, then the rest as it happens', async () =
 test('a tool without words of its own is still shown', () => {
   assert.equal(inWords({ name: 'send_mail', input: {}, status: 'done' }), 'Used send_mail');
 });
+
+test('a viewer that breaks does not turn finished work into a failure', async t => {
+  t.mock.method(console, 'error', () => {});
+  const feed = createFeed();
+  feed.watch(event => { if (event.status === 'done') throw Error('broken screen'); });
+  assert.equal(await withFeed({ go: { run: () => 'ok' } }, feed).go.run({}), 'ok');
+  assert.deepEqual(feed.events.map(({ status }) => status), ['started', 'done']);
+});

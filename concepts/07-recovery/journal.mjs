@@ -11,7 +11,8 @@ export function createJournal(file) {
       if (await exists(to)) throw Error('That name is taken.');
       await mkdir(dirname(to), { recursive: true });
       // Note first, then act. A crash in between leaves a note about nothing, which undo can tell. The reverse leaves a move no one knows about.
-      await appendFile(file, `${JSON.stringify({ from, to })}\n`);
+      // The line break comes first, so that a line a crash cut short can't swallow this one.
+      await appendFile(file, `\n${JSON.stringify({ from, to })}`);
       await rename(from, to);
     },
     async undo() {

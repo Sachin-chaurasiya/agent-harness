@@ -37,7 +37,7 @@ The model was asked equally often both times, because it can put many calls in o
 
 - Change the description of `move_files` to just "Move". Does a real model still use it well?
 - Remove the check in `plain()` and run `npm test`. What could the model now reach?
-- Make `move_files` throw on the first bad name. What happens to the names after it?
+- Make `move_files` throw on the first bad name, and run `npm test`. What happens to the names after it?
 
 ## In a real agent
 

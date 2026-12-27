@@ -28,4 +28,4 @@ const { answer } = await runAgent({
 
 console.log('\nSomeone who joins now sees the same story:');
 feed.watch(event => { if (event.status !== 'started') console.log(`  ${inWords(event)}`); });
-console.log(`\nWhat the model says:  ${answer}\nWhat the feed counts: ${count(feed.events, 'done')} moved, ${count(feed.events, 'failed')} failed`);
+console.log(`\nWhat the model says:  ${answer}\nWhat the feed counts: ${count(feed.events, 'done', 'move_file')} moved, ${count(feed.events, 'failed', 'move_file')} failed`);

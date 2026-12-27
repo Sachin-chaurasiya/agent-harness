@@ -25,10 +25,18 @@ test('moves that depend on each other are undone in the right order', async () =
 test('a crash after the note but before the move does no harm', async () => {
   const { at, file, journal } = await setup();
   await journal.move(at('a'), at('x/a'));
-  await appendFile(file, `${JSON.stringify({ from: at('b'), to: at('x/b') })}\n{"from":"half a li`);
+  await appendFile(file, `\n${JSON.stringify({ from: at('b'), to: at('x/b') })}\n{"from":"half a li`);
   const { restored, skipped } = await createJournal(file).undo();
   assert.deepEqual([restored, skipped], [[at('a')], []]);
   assert.equal(await readFile(at('b'), 'utf8'), 'B');
+});
+
+test('a note that was cut in half does not swallow the ones after it', async () => {
+  const { at, file, journal } = await setup();
+  await appendFile(file, '\n{"from":"half a li');
+  await journal.move(at('a'), at('x/a'));
+  await journal.move(at('b'), at('x/b'));
+  assert.deepEqual((await journal.undo()).restored, [at('b'), at('a')]);
 });
 
 test('undo never overwrites newer work, and says what it left alone', async () => {

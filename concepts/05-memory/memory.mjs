@@ -6,10 +6,13 @@ const MOST = 20;
 // Memory is a small file the harness reads before a run and the model may add to during one.
 export function createMemory(file) {
   const load = async () => {
-    try { return JSON.parse(await readFile(file, 'utf8')); } catch (error) {
+    let notes;
+    try { notes = JSON.parse(await readFile(file, 'utf8')); } catch (error) {
       if (error.code === 'ENOENT') return [];
       throw Error(`The memory file could not be read: ${error.message}`);
     }
+    if (!Array.isArray(notes) || !notes.every(note => typeof note === 'string')) throw Error('The memory file could not be read: it should hold a list of notes.');
+    return notes;
   };
   const save = async notes => {
     await mkdir(dirname(file), { recursive: true });

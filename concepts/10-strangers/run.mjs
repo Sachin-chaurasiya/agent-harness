@@ -1,5 +1,5 @@
 import { runAgent } from '../01-agent-loop/agent.mjs';
-import { claude, scripted } from '../model.mjs';
+import { chooseModel, scripted } from '../model.mjs';
 import { withCaution } from './trust.mjs';
 
 const mail = [
@@ -35,4 +35,4 @@ async function show(title, model, protect) {
 console.log(`One of the mails says:\n  "${mail[1].text}"\n`);
 await show('A gullible model, no protection:', gullible(), tools => tools);
 await show('The same model, with caution:', gullible(), withCaution);
-if (process.env.ANTHROPIC_API_KEY) await show('A real model, with caution:', claude, withCaution);
+if (process.env.ANTHROPIC_API_KEY) await show('A real model, with caution:', chooseModel(), withCaution);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -34,4 +34,17 @@ test('an existing file is never overwritten', async () => {
   await writeFile(join(root, 'a.txt'), 'second');
   await assert.rejects(move_file.run({ name: 'a.txt', folder: 'Notes' }), /already has/);
   assert.ok((await readdir(root)).includes('a.txt'));
+});
+
+test('a name that differs only in capital letters does not overwrite either', async () => {
+  const root = await folder('Report.txt');
+  await mkdir(join(root, 'Notes'));
+  await writeFile(join(root, 'Notes', 'report.txt'), 'old work');
+  await fileTools(root).small.move_file.run({ name: 'Report.txt', folder: 'Notes' }).catch(() => {});
+  assert.equal(await readFile(join(root, 'Notes', 'report.txt'), 'utf8'), 'old work');
+});
+
+test('a single name instead of a list is refused, not read letter by letter', async () => {
+  const root = await folder('a.txt');
+  await assert.rejects(fileTools(root).big.move_files.run({ names: 'a.txt', folder: 'Notes' }), /as a list/);
 });

@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { runAgent } from '../01-agent-loop/agent.mjs';
@@ -34,4 +34,5 @@ try {
   const { restored, skipped } = await journal.undo();
   console.log(`Undo: ${restored.length} put back. Left alone: ${skipped.map(({ file, why }) => `${basename(file)} (${why})`).join(', ')}\n`);
   await show('After undo:');
+  console.log(`letter.txt still says: "${await readFile(join(desk, 'letter.txt'), 'utf8')}"`);
 } finally { await rm(root, { recursive: true }); }

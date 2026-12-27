@@ -24,12 +24,14 @@ Three files should be moved, but one of them does not exist. You see each step l
 - **Show failures too**, and any tool that has no words of its own yet.
 - **Late viewers catch up.** Reloading a page should not lose the story, or stop the work.
 
+The feed knows only what a tool reports. A tool the model made up never runs, so it is not shown. A tool that moves many files and lists its own failures, as in [lesson 2](../02-tools/), still counts as done.
+
 Real Claude reported the missing file correctly in our run. The counts still come from the feed, because "usually right" is not good enough for a number people act on.
 
 ## Try breaking it
 
 - Remove the `failed` event. Does anything on screen still tell you that a file is missing?
-- Add a second tool without adding words for it. What do people see?
+- Add a second tool without adding words for it, and a call to it in the prepared replies. What do people see?
 - Count successes from the model's own summary instead. How would you even do that reliably?
 
 ## In a real agent

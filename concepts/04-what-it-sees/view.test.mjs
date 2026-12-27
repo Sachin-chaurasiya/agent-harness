@@ -25,3 +25,13 @@ test('says when something was hidden or cut, and says nothing when it was not', 
   assert.match(cut, /first 20/);
   assert.match(hidden, /^1 /);
 });
+
+test('hides the everyday ways to write a password', () => {
+  for (const line of ['{"password": "hunter2"}', 'DB_PASSWORD=hunter2', 'AWS_SECRET_ACCESS_KEY=hunter2', "api-key: 'hunter2'", 'GITHUB_TOKEN = hunter2'])
+    assert.ok(!redact(line).text.includes('hunter2'), line);
+});
+
+test('hides secrets in error messages too', async () => {
+  const tool = withView({ run: () => { throw Error('Bad line: password = hunter2'); } });
+  await assert.rejects(tool.run({}), { message: 'Bad line: password = [hidden]' });
+});
