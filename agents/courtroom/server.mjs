@@ -20,7 +20,7 @@ const line = (value, most, name) => {
 async function readBody(req) {
   let body = '';
   for await (const chunk of req) if ((body += chunk).length > 8192) throw Error('Request too large.');
-  return JSON.parse(body || '{}');
+  return JSON.parse(body || '{}') ?? {};
 }
 
 export async function startServer({ port, keys = process.env, waitSeconds = 30, pause = 1800 }) {

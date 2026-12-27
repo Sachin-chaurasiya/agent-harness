@@ -66,6 +66,7 @@ const show = {
     for (const { first, winner, summary } of ruling.readings ?? []) say(`Reading ${first} first, it ${winner === 'unclear' ? 'found it unclear' : `ruled for ${winner}`}: ${clean(summary)}\n`);
     for (const { point, why } of ruling.reasons) say(`${point} ${clean(why)}`);
     say(`${ruling.would_change_it ? `\nWould change it: ${clean(ruling.would_change_it)}` : ''}\nStill unclear:   ${clean(ruling.still_unclear)}`);
+    if (ruling.cut.length) say(`Cut short:       ${ruling.cut.join(' and ')} reached the limit and had to stop early.`);
     say('\nThe referee proves that each quote is on its page. It can\'t prove that the page is right.', 'dim');
   },
 };

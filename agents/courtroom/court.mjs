@@ -57,12 +57,14 @@ function sideTools(side, other, round, { search, feed, signal, stop, fact }) {
         feed.add({ type: 'search', side: side.letter, query, status: 'started' });
         try {
           const found = await search({ query: String(query), objective }, signal);
+          side.noSearchWorked = false;
           feed.add({ type: 'search', side: side.letter, query, status: 'done', pages: found.length });
           return { searches_left: left.searches, pages: found.map(page => {
             const number = side.pages.push(page);
             return { page: number, url: page.url, title: page.title, published: page.published, passages: page.passages };
           }) };
         } catch (error) {
+          side.noSearchWorked ??= true;
           if (error.endsCase) stop.abort(error);
           feed.add({ type: 'search', side: side.letter, query, status: 'failed', reason: error.message });
           throw error;
@@ -117,7 +119,7 @@ export async function runCase({ question, sides, situation = '', models, search,
   const stop = new AbortController();
   const either = AbortSignal.any([signal, stop.signal]);
   const end = (outcome, more = {}) => { feed.add({ type: 'ended', outcome, usage, ...more }); return { outcome, ...more }; };
-  const people = ['A', 'B'].map((letter, i) => ({ letter, name: sides[i], pages: [], points: [], answers: [], before: [],
+  const people = ['A', 'B'].map((letter, i) => ({ letter, name: sides[i], pages: [], points: [], answers: [], before: [], cut: null,
     model: withBudget(steady(models[letter], either, usage, wait), LIMITS.tokens) }));
   const about = JSON.stringify({ question, situation });
   feed.add({ type: 'opened', question, sides, situation });
@@ -143,6 +145,7 @@ export async function runCase({ question, sides, situation = '', models, search,
       feed.add({ type: 'round over', side: side.letter });
       if (result.finished) return;
       if (result.reason === 'refusal') throw Error(`The AI declined to argue for "${side.name}".`);
+      side.cut = result.reason;
       feed.add({ type: 'cut short', side: side.letter, reason: result.reason });
     }));
   };
@@ -159,12 +162,16 @@ export async function runCase({ question, sides, situation = '', models, search,
 
     const evidence = people.flatMap(({ points }) => points);
     if (!evidence.length) return end('no evidence');
+    // A side that never got a chance to bring evidence must not lose for it.
+    const shutOut = people.find(({ points, noSearchWorked, cut }) => !points.length && (cut || noSearchWorked));
+    if (shutOut) return end('failed', { reason: `"${shutOut.name}" ${shutOut.cut ? 'reached its limit' : 'could not search the web'} before it had any evidence, so a ruling would not be fair.` });
+    const cut = people.filter(side => side.cut).map(({ letter }) => letter);
 
     feed.add({ type: 'judging' });
     // The side a judge reads first has an edge, so it reads the evidence twice, once in each order.
     const model = steady(models.judge, either, usage, wait);
-    const ruling = agree(await Promise.all(['A', 'B'].map(first => judge({ about, fact, silent, evidence, people, first, model, feed }))));
-    return ruling ? end('ruled', { ruling: { ...ruling, silent } }) : end('no ruling');
+    const ruling = agree(await Promise.all(['A', 'B'].map(first => judge({ about, fact, silent, cut, evidence, people, first, model, feed }))));
+    return ruling ? end('ruled', { ruling: { ...ruling, silent, cut } }) : end('no ruling');
   } catch (error) {
     stop.abort(error);
     if (signal.aborted) return end('stopped');
@@ -188,7 +195,7 @@ function agree([one, two]) {
   };
 }
 
-async function judge({ about, fact, silent, evidence, people, first, model, feed }) {
+async function judge({ about, fact, silent, cut, evidence, people, first, model, feed }) {
   let ruling, refused = 0;
   const rule = {
     description: 'Give your ruling.',
@@ -211,7 +218,8 @@ async function judge({ about, fact, silent, evidence, people, first, model, feed
   const order = first === 'A' ? people : people.toReversed();
   const task = [`The decision: ${about}`, fact && `The person added: ${JSON.stringify(fact)}`,
     ...order.map(({ letter, name, points, answers }) => `Side ${letter} argues for "${name}".\nAccepted points: ${JSON.stringify(listed(points))}\nAnswers, without evidence: ${JSON.stringify(answers)}`),
-    silent.length && `These sides did not answer what the person added: ${silent.join(', ')}.`].filter(Boolean).join('\n\n');
+    silent.length && `These sides did not answer what the person added: ${silent.join(', ')}.`,
+    cut.length && `These sides reached their limit and had to stop early, so don't hold missing points against them: ${cut.join(', ')}.`].filter(Boolean).join('\n\n');
   const done = () => ruling || refused >= 2;
   for (const reminder of ['', '\n\nYou must give your ruling with the rule tool.'])
     if (!done()) await runAgent({ model: until(done, model), system: JUDGE, task: task + reminder, tools: { rule }, maxSteps: 4 });

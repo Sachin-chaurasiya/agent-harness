@@ -163,12 +163,13 @@ const happen = {
 
 const detail = (term, words) => el('div', {}, el('dt', {}, term), el('dd', {}, words));
 
-function details({ readings = [], would_change_it, still_unclear, silent }) {
+function details({ readings = [], would_change_it, still_unclear, silent, cut }) {
   const rows = readings.map(({ first, winner, summary }) =>
     detail(`Reading “${nameOf(first)}” first, it ${winner === 'unclear' ? 'found it unclear' : `ruled for “${nameOf(winner)}”`}`, summary));
   if (would_change_it) rows.push(detail('What would change this', would_change_it));
   rows.push(detail('Still unclear', still_unclear));
   if (silent.length) rows.push(detail('Left unanswered', `${silent.map(side => `“${nameOf(side)}”`).join(' and ')} did not answer what you added.`));
+  if (cut.length) rows.push(detail('Cut short', `${cut.map(side => `“${nameOf(side)}”`).join(' and ')} reached its limit and had to stop early.`));
   return rows;
 }
 

@@ -137,6 +137,30 @@ test('what the person adds reaches both sides and the judge, and silence about i
   assert.deepEqual(ruling.silent, ['B']);
 });
 
+test('a side that could not take part does not lose for it', async () => {
+  const A = [[look], [point()], 'Done.', 'Done.'];
+  let searches = 0;
+  const onlyA = await hold({ A, B: [[look], 'Done.', 'Done.'], search: async () => { if (searches++) throw Error('Down.'); return [page]; } });
+  assert.deepEqual([onlyA.outcome, onlyA.models.judge.requests.length], ['failed', 0]);
+  assert.match(onlyA.reason, /"Keep" could not search/);
+
+  const costly = async () => ({ stop_reason: 'tool_use', usage: { input_tokens: LIMITS.tokens }, content: [{ type: 'tool_use', id: '1', name: 'search', input: { query: 'q' } }] });
+  const { outcome, reason } = await hold({ A, B: costly });
+  assert.equal(outcome, 'failed');
+  assert.match(reason, /"Keep" reached its limit/);
+});
+
+test('a side that was cut short after bringing evidence is named to the judge and in the ruling', async () => {
+  let n = 0;
+  const B = async () => {
+    const [name, input] = n++ ? point() : look;
+    return { stop_reason: 'tool_use', usage: { input_tokens: n > 1 ? LIMITS.tokens : 0 }, content: [{ type: 'tool_use', id: String(n), name, input }] };
+  };
+  const { ruling, models } = await hold({ A: [[look], [point()], 'Done.', 'Done.'], B });
+  assert.deepEqual(ruling.cut, ['B']);
+  assert.match(everythingSent(models.judge), /had to stop early.*B/);
+});
+
 test('stopping ends the case without asking the judge', async () => {
   const stop = new AbortController();
   const { outcome, models } = await hold({ signal: stop.signal, askPerson: async () => { stop.abort(); return ''; } });
