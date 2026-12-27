@@ -2,6 +2,8 @@
 
 Thank you for helping. Small fixes can go straight to a pull request. For a new lesson or agent, open an issue first so we can agree on the idea.
 
+Found a security problem, such as a way to leak a key or lose someone's files? Please [report it privately](SECURITY.md), not in a public issue.
+
 ## A good lesson
 
 - Teaches **one** idea, and opens with the question it answers.
