@@ -75,7 +75,7 @@ Watch it yourself, no key needed. Run this and open http://localhost:4174:
 npm --prefix agents/courtroom start
 ```
 
-Every agent here comes with two things most examples leave out: a **harness card**, which sums up its loop, tools, permissions, memory and limits on one page, and **what broke**, the mistakes made while building it and what they taught.
+Every agent here has a **harness card**, a table of its loop, tools, permissions, memory and limits, and a **what broke** section on the mistakes made while building it.
 
 ## Find your way around
 

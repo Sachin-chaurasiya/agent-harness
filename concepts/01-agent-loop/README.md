@@ -24,7 +24,7 @@ The whole loop is in [agent.mjs](agent.mjs), about 40 lines. Each time around:
 3. **Act.** Run each tool it asked for. The model only *asks*; your code is the only thing that acts.
 4. **Report.** Add the results to the conversation and go around again.
 
-Two details matter more than they look:
+Two details:
 
 - **A failed tool goes back as a message, not a crash.** The model can often correct itself.
 - **Stopping is not the same as finishing.** Running out of steps, or being cut off mid-sentence, is returned as `finished: false`.
@@ -37,6 +37,6 @@ Two details matter more than they look:
 
 ## In a real agent
 
-The [file organizer](../../agents/file-organizer/) once treated a run that hit its limit as complete and swept the leftover files into a folder called "Other". Its harness had reported the status "completed", and the limit was in a separate field nobody read. That is why this loop makes `finished` impossible to miss.
+The [file organizer](../../agents/file-organizer/) once treated a run that hit its limit as complete and swept the leftover files into a folder called "Other". Its harness had reported the status "completed", and the limit was in a separate field nobody read. That is why this loop returns `finished` with every answer.
 
 Next: [2. Tools](../02-tools/)

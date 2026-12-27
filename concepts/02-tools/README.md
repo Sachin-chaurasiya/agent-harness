@@ -29,8 +29,8 @@ The model was asked equally often both times, because it can put many calls in o
 [tools.mjs](tools.mjs) shows four habits worth copying:
 
 - **Describe the tool for a reader who can't see your code.** The description is all the model knows about it.
-- **Match the tool to the job, not to the function you already have.**
-- **Let part of a batch fail.** One bad name should not stop the other eleven, and the model should hear exactly which one it was.
+- **Match the tool to the job.** Sorting a folder means moving many files, so give the model a tool that moves many files.
+- **Let part of a batch fail.** One bad name should not stop the others, and the model should hear exactly which one it was.
 - **Never trust what the model sends.** It can ask for `../../something`. The check belongs in the tool, not in the prompt.
 
 ## Try breaking it

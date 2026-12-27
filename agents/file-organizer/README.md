@@ -24,7 +24,7 @@ npm start
 
 Open http://localhost:4173. **Try it on a copy of a folder first.** Organizing first takes every file out of its subfolder and into the main folder, then sorts from there. You can undo a run, but a copy is safer still.
 
-What leaves your computer: file names, and the first 4 KB of the text files it opens. API keys it recognizes are removed before that. To keep everything on your computer, use a local model.
+What leaves your computer: file names, the first 4 KB of the text files it opens, and your saved answers about how to sort. API keys it recognizes are removed before that. To keep everything on your computer, use a local model.
 
 ### Choose a model
 
@@ -44,7 +44,7 @@ If both keys are filled in, Anthropic is used. The model must be able to call to
 | Part | How this agent does it |
 | --- | --- |
 | **Built with** | [OpenWorker Harness SDK](https://www.npmjs.com/package/@openworkerai/harness-sdk) `0.1.0-beta.6`, with Anthropic, OpenAI or a local model |
-| **Loop** | Files go to the model in rounds of up to 40. What a round leaves behind goes into the next one. |
+| **Loop** | Files go to the model in rounds of up to 40. If a round is cut off, what is left goes into the next one. Files that a finished round missed go into a folder called "Other". |
 | **Tools** | List a folder, read a file, make a folder, remove an empty folder, move one file, move many, move to Confidential |
 | **What it sees** | File names and the first 4 KB of text. Known kinds of API key are cut out first. `.env` and `.key` files can't be read at all. |
 | **Permission** | A person must approve every move into Confidential, and nothing else sorts those files. It does not ask before the first step, which takes all files out of their subfolders. So a file you say no to ends up in the main folder, not where it started. |
@@ -63,8 +63,8 @@ If both keys are filled in, Anthropic is used. The model must be able to call to
 
 ## What broke, and what it taught
 
-- **"Completed" did not mean complete.** A run that hit its step limit still reported the status `completed`, so leftover files were swept into "Other". Read the limit field as well, and give leftovers another round.
-- **Asking the model to be faster did nothing. A better tool did.** With instructions to group its calls, sorting 48 files took 112 seconds. With a tool that moves many files, it took 67. Each is a single run, so take the direction seriously and the exact numbers less so.
+- **A run that hit its limit was reported as completed.** So leftover files were swept into "Other". Read the limit field as well, and give leftovers another round.
+- **A tool that moves many files was faster. Asking the model to group its calls was not.** With instructions to group its calls, sorting 48 files took 112 seconds. With a tool that moves many files, it took 67. Each is a single run, so take the direction seriously and the exact numbers less so.
 - **Saying no to a question ended the run.** The harness accepts only the answers the model offered, so a reply such as "don't ask me" broke it. The app now starts again with questions switched off.
 - **The model summed up the wrong thing.** After 48 files it reported "I sorted all eight items", because it only knew its last round. Counts on screen now come from the app, never from the model.
 - **Screenshots hid the bugs in the motion.** Papers landed beside their folders, and folders disappeared. Only a frame by frame recording showed it.

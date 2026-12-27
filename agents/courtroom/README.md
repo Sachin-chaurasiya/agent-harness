@@ -19,7 +19,7 @@
             \         /
              REFEREE
                  |
-              JUDGE                 can't search, sees only what was accepted,
+              JUDGE                 can't search, sees the accepted points and the answers,
                  |                  and reads it twice, once in each order
                  |
    a ruling, what would change it, and what is still unclear
@@ -72,7 +72,7 @@ What leaves your computer: your question, your situation and anything you add go
 | **Limits** | Round 1: 3 searches and 3 points a side. Round 2: 2 and 2. Code does the counting. Each side also has a budget of 200,000 tokens. |
 | **Recovery** | One retry when the model fails. If a side still fails, there is no ruling, because a case with one side isn't fair. You can stop a case at any time. |
 | **Showing work** | Every search, accepted point, thrown-out quote and answer appears as it happens, in the page or the terminal. Reloading the page brings back the whole case. |
-| **Testing** | 29 tests that run in about a second with no key |
+| **Testing** | 28 tests that run in about a second with no key |
 
 **Known weak spots**
 
@@ -85,9 +85,9 @@ What leaves your computer: your question, your situation and anything you add go
 ## What broke, and what it taught
 
 - **Claude misquoted a page by one letter.** The page said "Everything I describe here". The quote said "described". Everything else in the sentence was right, and no reader would have noticed. A check in code did. Of 61 quotes in six cases, it was the only one thrown out.
-- **A quote can be on the page and still lie.** "Able to scale" is on a page that says "unable to scale", if you only compare letters. A quote must now begin and end on whole words and numbers, and the judge sees the words around it.
+- **Part of a word could pass as a quote.** "Able to scale" is on a page that says "unable to scale", if you only compare letters. A quote must now begin and end on whole words and numbers, and the judge sees the words around it.
 - **The judge favored the side it read first.** We had it rule 40 times on "TypeScript or plain JavaScript?". On the same evidence, TypeScript won 20 times out of 20 when it was read first, and 7 out of 20 when it was read second. Choosing the order at random had only hidden this. Now the judge reads the evidence in both orders, and if the two rulings disagree, the answer is "unclear".
-- **We paid for goodbyes.** After its last point, each side was asked once more, only to say it was finished. That was nearly half of the text the model read. The code now ends a round when there is nothing left to do, and a case went from about $0.35 to $0.25.
+- **We paid for a closing message nobody needed.** After its last point, each side was asked once more, only to say it was finished. That was nearly half of the text the model read. The code now ends a round when there is nothing left to do, and a case went from about $0.35 to $0.25. Having the judge read twice later brought it to about $0.30.
 - **The first test of a planted page proved nothing.** Neither side picked it, so the judge never saw it. To test a danger, put it where it can do harm.
 
 ## Look inside

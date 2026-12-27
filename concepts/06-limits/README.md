@@ -34,6 +34,6 @@ A round that achieves nothing ends the job. Trying the same thing again would on
 
 ## In a real agent
 
-The [file organizer](../../agents/file-organizer/) used to give up on leftovers after a single round and put them in a folder called "Other". Now it does exactly this: rounds of up to 40 files, until the folder itself says nothing is left.
+The [file organizer](../../agents/file-organizer/) used to give up on leftovers after a single round and put them in a folder called "Other". Now it works in rounds of up to 40 files, and a round that is cut off is followed by another. Only files that a finished round missed still go to "Other".
 
 Before: [5. Memory](../05-memory/). Next: [7. Recovery](../07-recovery/)

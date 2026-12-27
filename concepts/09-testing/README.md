@@ -23,7 +23,7 @@ Six pretend models get the same small job. One does it well. The others reach ou
 - **Test for bad days.** With a real model you can only wait for one. A pretend one has it on demand.
 - **Know what your tests can't tell you.** They show that the harness is safe. They say nothing about whether a real model does the job *well*. For that, run it with a real one and look.
 
-Look at the last row of the table: finished, but not sorted. The loop can't catch a false claim. Checking the folder, as in lesson 6, can.
+Look at the rows that say finished but not sorted. The loop can't catch a false claim. Checking the folder, as in lesson 6, can.
 
 ## Try breaking it
 

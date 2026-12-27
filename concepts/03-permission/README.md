@@ -1,6 +1,6 @@
 # 3. Permission
 
-**How do you stop an agent before it does something you can't take back?** Put a person between the request and the action, in code. A sentence in the prompt is a wish. A check around the tool is a rule.
+**How do you stop an agent before it does something you can't take back?** Put a person between the request and the action, in code. The model can ignore a sentence in the prompt. It can't get past a check around the tool.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/harness-permission-dark.png">

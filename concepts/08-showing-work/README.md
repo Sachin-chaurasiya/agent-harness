@@ -21,7 +21,7 @@ Three files should be moved, but one of them does not exist. You see each step l
 
 - **Started, done, failed.** Showing the start matters: it tells people what the agent is busy with now.
 - **Plain words.** "Moved bill.pdf to Papers", not `move_file {"name":...}`.
-- **Failures are shown, not hidden.** So is any tool that has no words of its own yet.
+- **Show failures too**, and any tool that has no words of its own yet.
 - **Late viewers catch up.** Reloading a page should not lose the story, or stop the work.
 
 Real Claude reported the missing file correctly in our run. The counts still come from the feed, because "usually right" is not good enough for a number people act on.
