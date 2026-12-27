@@ -52,7 +52,7 @@ If both keys are filled in, Anthropic is used. The model must be able to call to
 | **Limits** | 120 model calls per round, one run at a time, only folders inside your home folder |
 | **Recovery** | Every move is written down before it is made. Undo puts files back where it can, and lists any it left alone because they were edited, moved or replaced since. A stopped run can continue. A file it can't read or move is left where it is and named at the end. The last 50 runs are kept in the list. |
 | **Showing work** | Every tool call appears in the log, and on the desk as a moving paper |
-| **Testing** | 35 tests that run in a second or two with no model |
+| **Testing** | 36 tests that run in a second or two with no model |
 
 **Known weak spots**
 
@@ -76,12 +76,12 @@ If both keys are filled in, Anthropic is used. The model must be able to call to
 
 | File | What it does |
 | --- | --- |
-| [server.mjs](server.mjs) | The model, its instructions, and the link to the page |
-| [files.mjs](files.mjs) | The tools and every safety check |
-| [secrets.mjs](secrets.mjs) | Finds and removes keys |
-| [preferences.mjs](preferences.mjs) | Decides when a question may be asked |
-| [runs.mjs](runs.mjs) | The record behind undo, history and continue |
-| [public/](public/) | The desk |
+| [server.mjs](server.mjs) | Start here. It answers the page, and says where everything else is. |
+| [files/](files/) | What happens to your files, and every safety check. One run is in [organize.mjs](files/organize.mjs), and the rules of each tool are in [operations.mjs](files/operations.mjs). |
+| [agent/](agent/) | The model, what it is told, what it remembers, and one round of sorting ([sort-batch.mjs](agent/sort-batch.mjs)) |
+| [undo/](undo/) | The record behind undo, history and continue ([runs.mjs](undo/runs.mjs)) |
+| [web/](web/) | What the page can ask for ([api.mjs](web/api.mjs)), and a run from start to end ([start-run.mjs](web/start-run.mjs)) |
+| [public/](public/) | The desk. Start at [app.js](public/app.js). |
 | [DESIGN.md](DESIGN.md) | Who it is for, and the rules the interface keeps |
 
 Run the tests with `npm test`.
