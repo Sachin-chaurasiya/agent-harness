@@ -17,6 +17,8 @@
     "lesson:8": "node concepts/08-showing-work/run.mjs",
     "lesson:9": "node concepts/09-testing/run.mjs",
     "lesson:10": "node concepts/10-strangers/run.mjs",
+    "format": "npx --yes prettier@3.10.3 --write \"**/*.{mjs,js,css,html}\"",
+    "format:check": "npx --yes prettier@3.10.3 --check \"**/*.{mjs,js,css,html}\"",
     "test": "node --test \"concepts/**/*.test.mjs\""
   }
 }

@@ -4,6 +4,8 @@ Thank you for helping. Small fixes can go straight to a pull request. For a new 
 
 Found a security problem, such as a way to leak a key or lose someone's files? Please [report it privately](SECURITY.md), not in a public issue.
 
+**Before you write code, read [AGENTS.md](AGENTS.md).** It is the coding standard here, for people and for AI agents. The short version: people come to learn by reading the code, so easy to follow beats short.
+
 ## A good lesson
 
 - Teaches **one** idea, and opens with the question it answers.

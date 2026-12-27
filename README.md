@@ -88,6 +88,6 @@ docs/         pictures and their sources
 
 ## Take part
 
-Questions, corrections and new lessons are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains what makes a good lesson or agent.
+Questions, corrections and new lessons are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains what makes a good lesson or agent, and [AGENTS.md](AGENTS.md) how the code should read.
 
 [MIT licensed](LICENSE).
