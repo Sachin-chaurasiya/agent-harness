@@ -17,7 +17,7 @@ The model is asked a question about this very folder. It can't see your files, s
 
 ## How it works
 
-The whole loop is in [agent.mjs](agent.mjs), about 40 lines. Each time around:
+The whole loop is `runAgent` in [agent.mjs](agent.mjs), about 40 lines. Each time around:
 
 1. **Ask.** Send the full conversation. The model remembers nothing between calls, so you send it all, every time. In a long task that grows with each step, and real agents then replace the oldest part with a summary. These lessons stay short enough not to need that.
 2. **Check.** If the model did not ask for a tool, the run is over.
