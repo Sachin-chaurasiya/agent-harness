@@ -15,6 +15,7 @@ import {
   snapshot,
   withRecord,
 } from '../testing.mjs';
+import { look } from './look.mjs';
 import { operations } from './operations.mjs';
 
 test('flattens without losing same-named files, keeps apps and code projects whole, and sorts what the agent missed', async () => {
@@ -162,6 +163,37 @@ test(
     await chmod(join(root, 'shut'), 0o700);
   },
 );
+
+// Each number is an access setting that keeps the app out in its own way: no access at all, seeing the
+// names but not the files, and reaching the files but not seeing their names.
+for (const mode of [0o000, 0o400, 0o300]) {
+  test(
+    `a subfolder with access ${mode.toString(8)} does not stop the rest, and is named at the end`,
+    { skip: process.getuid() === 0 && 'root may read everything' },
+    async () => {
+      const root = await createFolder(`shut-${mode}`, {
+        'a.txt': 'a',
+        'open/b.txt': 'b',
+        'shut/inside.txt': 'i',
+      });
+      const shut = join(root, 'shut');
+      await chmod(shut, mode);
+
+      const preview = await look(root);
+      const { stuck } = await runWith(finishAfter(moveAllTo('New', root)), root);
+
+      await chmod(shut, 0o700);
+      assert.deepEqual(preview.folders.sort(), ['open', 'shut']);
+      assert.deepEqual(await namesIn(root, 'New'), ['a.txt', 'b.txt']);
+      assert.deepEqual(await namesIn(shut), ['inside.txt']);
+      assert.ok(stuck.length > 0);
+      for (const { path, reason } of stuck) {
+        assert.match(path, /^shut/);
+        assert.match(reason, /permission/);
+      }
+    },
+  );
+}
 
 test('a record that cannot be written ends the run before anything else moves', async () => {
   const root = await createFolder('norecord', { 'x/a.txt': 'a', 'x/b.txt': 'b' });

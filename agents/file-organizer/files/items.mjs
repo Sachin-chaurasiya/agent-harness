@@ -5,6 +5,7 @@
 
 import { readdir } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
+import { isNoAccess } from './explain.mjs';
 import { inside, statOrNull } from './paths.mjs';
 
 // Finder metadata, not user files.
@@ -34,7 +35,14 @@ export const hasPackageName = path => PACKAGE_NAME.test(path);
 // True for a folder that has to stay in one piece: an app or anything like it, or a code project.
 export async function isWhole(path) {
   if (hasPackageName(path)) return true;
-  return (await statOrNull(join(path, '.git'))) !== null;
+  try {
+    return (await statOrNull(join(path, '.git'))) !== null;
+  } catch (error) {
+    // Nobody can tell what is in a locked folder. Calling it a plain one is safe, because nothing can
+    // be taken out of it either. Whoever tries gets this same error, and leaves it behind.
+    if (isNoAccess(error)) return false;
+    throw error;
+  }
 }
 
 // An app or a code project only works in one piece, so nothing goes in or out of one.

@@ -52,7 +52,7 @@ If both keys are filled in, Anthropic is used. The model must be able to call to
 | **Limits** | 120 model calls per round, one run at a time, only folders inside your home folder |
 | **Recovery** | Every move is written down before it is made. Undo puts files back where it can, and lists any it left alone because they were edited, moved or replaced since. A stopped run can continue. A file it can't read or move is left where it is and named at the end. The last 50 runs are kept in the list. |
 | **Showing work** | Every tool call appears in the log, and on the desk as a moving paper |
-| **Testing** | 36 tests that run in a second or two with no model |
+| **Testing** | 40 tests that run in a second or two with no model |
 
 **Known weak spots**
 
@@ -68,6 +68,8 @@ If both keys are filled in, Anthropic is used. The model must be able to call to
 - **A crash could hide a move from undo.** The app moved a file first and wrote it down after. Now the note comes first. We killed the program 687 times at random moments, while sorting, continuing and undoing, and cut 321 notes in half. Undo restored all 300 test folders exactly.
 - **Stop did not stop everything.** A batch of moves already under way went on after the app said "stopped", with no notes. In a test, undo then found 3 of 40 files. Now the record closes when a run ends, and nothing moves without it.
 - **Two apps with the same name cost one of them.** The second became `Tool.app (2)`, which no longer counts as an app, and the next run took it apart. Now it becomes `Tool (2).app`.
+- **A link gave away file names.** Reading or moving a file through a link was refused, but listing a folder was not. So a link to another folder let the model see the names in there. When you guard a path, check every tool that takes one.
+- **One locked folder stopped the whole run.** The app looked inside it to see if it was a code project, and that check was outside the part that skips awkward files. Now the folder is left alone and named at the end.
 - **Saying no to a question ended the run.** The harness accepts only the answers the model offered, so a reply such as "don't ask me" broke it. The app now starts again with questions switched off.
 - **The model summed up the wrong thing.** After 48 files it reported "I sorted all eight items", because it only knew its last round. Counts on screen now come from the app, never from the model.
 - **Screenshots hid the bugs in the motion.** Papers landed beside their folders, and folders disappeared. Only a frame by frame recording showed it.

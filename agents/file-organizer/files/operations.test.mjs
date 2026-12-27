@@ -25,6 +25,22 @@ test('tools cannot leave the folder, follow links, read likely secrets or remove
   assert.equal(await readFile(join(root, 'in.txt'), 'utf8'), 'in');
 });
 
+test('list_directory does not follow a link out of the folder', async () => {
+  const root = await createFolder('listing', { 'in.txt': 'in', 'Docs/b.txt': 'b' });
+  const outside = await createFolder('private', { 'payslip.txt': 'x' });
+  await symlink(outside, join(root, 'link'));
+
+  await assert.rejects(operations.list_directory(root, { path: 'link' }), /Not a folder/);
+
+  // The link itself belongs to the folder, so its name may be shown.
+  const { entries } = await operations.list_directory(root, { path: '.' });
+  assert.deepEqual(entries, [
+    { name: 'Docs', type: 'directory' },
+    { name: 'in.txt', type: 'file' },
+    { name: 'link', type: 'link' },
+  ]);
+});
+
 test('read_file refuses .env and .key files, and never returns any part of a key', async () => {
   const root = await createFolder('reading', {
     '.env': 'A=1',

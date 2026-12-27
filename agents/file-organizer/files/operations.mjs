@@ -34,7 +34,11 @@ const KEYS_FOUND = {
 // Each one gets the main folder and what the model gave, and returns what the model is told.
 export const operations = {
   async list_directory(root, { path }) {
-    const all = await readdir(await pathInside(root, path), { withFileTypes: true });
+    const directory = await pathInside(root, path);
+    // Reading a link would follow it, and show the model the names in a folder nobody chose.
+    if (!(await lstat(directory)).isDirectory()) throw Error('Not a folder.');
+
+    const all = await readdir(directory, { withFileTypes: true });
     const entries = all.filter(entry => !isFinderFile(entry.name));
     entries.sort(foldersFirstThenByName);
 

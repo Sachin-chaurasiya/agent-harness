@@ -5,6 +5,7 @@
 import { lstat, readdir } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { confidentialReason } from './confidential.mjs';
+import { isNoAccess } from './explain.mjs';
 import { hasPackageName, isFinderFile, isWhole } from './items.mjs';
 
 // How long to search files for keys. After this the rest is only counted, so the page can answer.
@@ -26,7 +27,8 @@ export async function look(root) {
       const path = join(folder, entry.name);
       if (entry.isDirectory() && !(await isWhole(join(root, path)))) {
         found.folders.push(path);
-        await walk(path);
+        // A locked folder is left behind by the run, so it should not stop the preview either.
+        await walk(path).catch(ignoreNoAccess);
       } else {
         await addItem(found, root, path, entry, deadline);
       }
@@ -35,6 +37,10 @@ export async function look(root) {
   await walk('');
 
   return { ...found, clashes: countClashes(found.items) };
+}
+
+function ignoreNoAccess(error) {
+  if (!isNoAccess(error)) throw error;
 }
 
 async function addItem(found, root, path, entry, deadline) {
