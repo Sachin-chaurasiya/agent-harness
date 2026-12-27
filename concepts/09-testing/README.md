@@ -33,6 +33,6 @@ Look at the rows that say finished but not sorted. The loop can't catch a false 
 
 ## In a real agent
 
-All 18 tests of the [file organizer](../../agents/file-organizer/) run without a model. But every lesson here was also run with a real one, and that corrected four of them. Prepared replies are what you *think* a model does.
+All 22 tests of the [file organizer](../../agents/file-organizer/) run without a model. But every lesson here was also run with a real one, and that corrected four of them. Prepared replies are what you *think* a model does.
 
-Before: [8. Showing the work](../08-showing-work/). That was the last lesson. Now see them all at work in the [file organizer](../../agents/file-organizer/).
+Before: [8. Showing the work](../08-showing-work/). Next: [10. Text from strangers](../10-strangers/)

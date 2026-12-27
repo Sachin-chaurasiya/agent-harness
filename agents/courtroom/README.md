@@ -102,7 +102,7 @@ What leaves your computer: your question, your situation and anything you add go
 | [public/](public/) | The two rooms |
 | [run.mjs](run.mjs) | What you see in the terminal |
 
-Lessons used here: [the loop](../../concepts/01-agent-loop/), [what the model sees](../../concepts/04-what-it-sees/), [limits](../../concepts/06-limits/), [showing the work](../../concepts/08-showing-work/) and [testing](../../concepts/09-testing/).
+Lessons used here: [the loop](../../concepts/01-agent-loop/), [what the model sees](../../concepts/04-what-it-sees/), [limits](../../concepts/06-limits/), [showing the work](../../concepts/08-showing-work/), [testing](../../concepts/09-testing/) and [text from strangers](../../concepts/10-strangers/).
 
 The page uses the [Archivo](https://github.com/Omnibus-Type/Archivo) font, included under its own [open license](public/archivo-license.txt).
 

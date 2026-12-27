@@ -50,6 +50,7 @@ Each lesson is a short read and a few small files. They call the model directly,
 | [7. Recovery](concepts/07-recovery/) | What if it did the wrong thing, or stopped halfway? |
 | [8. Showing the work](concepts/08-showing-work/) | How do you let people trust something they can't see? |
 | [9. Testing](concepts/09-testing/) | How do you test something that answers differently every time? |
+| [10. Text from strangers](concepts/10-strangers/) | What if the text it reads tries to give it orders? |
 
 ## See the ideas in real agents
 
