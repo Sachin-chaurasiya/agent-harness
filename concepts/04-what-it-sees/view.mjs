@@ -15,6 +15,9 @@ export const withView = (tool, limit = 500) => ({
   run: async input => {
     // Hide first, then cut. The other way round, half a key at the cut no longer looks like a key and slips through.
     const { text, found } = redact(String(await tool.run(input)));
-    return { text: text.slice(0, limit), ...(text.length > limit && { cut: `Only the first ${limit} of ${text.length} characters are shown.` }), ...(found && { hidden: `${found} secret values were hidden.` }) };
+    const view = { text: text.slice(0, limit) };
+    if (text.length > limit) view.cut = `Only the first ${limit} of ${text.length} characters are shown.`;
+    if (found) view.hidden = `${found} secret values were hidden.`;
+    return view;
   },
 });

@@ -40,9 +40,10 @@ export function runStore(directory) {
     return sorted.map((run, index) => {
       const changed = [...run.moved].filter(([to, { from }]) => to !== from).length;
       const later = sorted.slice(0, index).some(other => !other.undone && other.moved.size && (inside(run.root, other.root) || inside(other.root, run.root)));
+      const undoable = !run.undone && changed > 0, canUndo = undoable && !later;
       return { id: run.id, root: run.root, started: run.started, status: run.end?.status ?? 'interrupted', seconds: run.seconds,
         folders: run.end?.folders ?? [], changed, undone: Boolean(run.undone), skipped: run.undone?.skipped?.length ?? 0,
-        canUndo: !run.undone && changed > 0 && !later, canContinue: !run.undone && changed > 0 && !later && run.end?.status !== 'done', blocked: !run.undone && changed > 0 && later };
+        canUndo, canContinue: canUndo && run.end?.status !== 'done', blocked: undoable && later };
     });
   }
 
@@ -108,7 +109,7 @@ export function runStore(directory) {
     async resume(id) {
       if (!(await list()).find(item => item.id === id)?.canContinue) throw Error('This run can no longer be continued.');
       const { keep, declined } = await read(id);
-      return { keep, declined, write: async entry => append(id, entry) };
+      return { keep, declined, write: entry => append(id, entry) };
     },
     async moves(id) {
       const { root, moved } = await read(id);

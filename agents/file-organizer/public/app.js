@@ -49,15 +49,15 @@ const tint = name => name === 'Confidential' ? 'lock' : `c${colors++ % 5}`;
 function newJob({ root, files, folders, items, counts, kept = [], ...rest }) {
   const papers = new Map(), shelf = new Map();
   for (const folder of folders) if (!folder.includes('/')) shelf.set(folder, kept.includes(folder)
-    ? { color: tint(folder), files: new Map() } : { old: true, size: counts?.[folder] ?? 0, files: new Map() });
+    ? { color: tint(folder), files: new Map() } : { old: true, size: counts[folder] ?? 0, files: new Map() });
   for (const { path, secret, whole } of items) {
     const kind = whole ? 'app' : secret ? 'secret' : Object.keys(KINDS).find(name => KINDS[name].test(path)) ?? '';
     papers.set(path, { path, kind, slot: -1 });
     shelf.get(top(path))?.files.set(path, base(path));
   }
   // Only the first files of a huge folder are sent, so the rest are counted, not listed.
-  for (const name of kept) if (shelf.has(name)) shelf.get(name).more = (counts?.[name] ?? 0) - shelf.get(name).files.size;
-  return { root, files, folderCount: folders.length, papers, shelf, focus: [], log: new Map(), spill: true, ...rest };
+  for (const name of kept) if (shelf.has(name)) shelf.get(name).more = (counts[name] ?? 0) - shelf.get(name).files.size;
+  return { root, files, folderCount: folders.length, papers, shelf, focus: [], log: new Map(), ...rest };
 }
 
 function relocate(from, to) {
@@ -67,7 +67,7 @@ function relocate(from, to) {
   const paper = job.papers.get(from);
   job.shelf.get(top(from))?.files.delete(from);
   if (top(to)) {
-    if (!job.shelf.has(top(to))) addFolder(top(to));
+    addFolder(top(to));
     const folder = job.shelf.get(top(to));
     folder.files.set(to, base(to));
     folder.caught = true;
@@ -308,8 +308,8 @@ async function refresh() {
   const note = [];
   if (!info.model) note.push(h('div', { className: 'note' }, h('p', {}, 'No AI model is set up yet. Put your key in the ', h('code', { textContent: '.env' }), ' file as ', h('code', { textContent: 'ANTHROPIC_API_KEY' }), ', then restart the app. You can still look inside a folder.')));
   else if (last?.status === 'interrupted' && !info.busy && last.canUndo)
-    note.push(h('div', { className: 'note' }, h('p', { textContent: `The last run on ${last.root} was cut off after moving ${plural(last.changed, 'file')}. Nothing was lost.` }),
-      h('div', { className: 'actions' }, last.canContinue && info.model && primary('Continue', el => carryOn(el, last.id)), button('Undo it', async el => { el.textContent = 'Undoing'; await undo(last.id, last.root); }))));
+    note.push(h('div', { className: 'note' }, h('p', { textContent: `The last run on ${last.root} was cut off after moving ${plural(last.changed, 'file')}.` }),
+      h('div', { className: 'actions' }, last.canContinue && info.model && primary('Continue', el => carryOn(el, last.id)), button('Undo it', el => undo(el, last.id, last.root)))));
   $('home-note').replaceChildren(...note);
 }
 async function goHome() {
@@ -370,11 +370,11 @@ function showLook() {
     if (clashes) facts.push([`${plural(clashes, 'file')} ${clashes === 1 ? 'has' : 'have'} the same name as another one. All are kept, and the later ones get a number.`]);
     for (const { text } of info.preferences ?? []) facts.push([`It will follow what you told it before: ${text}`]);
     if (info.model) facts.push([info.local
-      ? `File names and the start of some text files go to your own model, ${info.model}. API keys it finds are removed first.`
-      : `File names and the start of some text files are sent to the AI, ${info.model}. API keys it finds are removed first.`]);
+      ? `File names, the start of some text files and your saved preferences go to your own model, ${info.model}. API keys it finds are removed first.`
+      : `File names, the start of some text files and your saved preferences are sent to the AI, ${info.model}. API keys it finds are removed first.`]);
     write({ headline: plural(files, 'file') + (folderCount ? ` in ${plural(folderCount, 'folder')}` : ', all loose'), facts,
       detail: `${size(bytes)} in total. Nothing has moved yet, and you can undo the run afterwards.`,
-      actions: [...(info.model ? [primary('Organize', async el => { el.textContent = 'Starting'; await api('organize', { directory: job.root }); })] : []), button('List the files', listFiles), other] });
+      actions: [...(info.model ? [primary('Organize', begin)] : []), button('List the files', listFiles), other] });
     if (!info.model) $('action-error').textContent = 'To organize this folder, add an AI key to the .env file and restart the app.';
   }
   show('look');
@@ -457,11 +457,11 @@ function showCard(event) {
   };
   let card;
   if (event.type === 'approval') {
-    const { path, reason, others = [] } = event, name = base(path);
+    const { path, reason, others } = event, name = base(path);
     job.focus = [path];
     const known = job.papers.get(path) ?? { path, kind: 'secret' };
     card = h('section', { className: 'ask lock', tabIndex: -1 }, h('div', { className: 'exhibit', ariaHidden: 'true' }, paperElement(known)), h('div', {},
-      h('h2', { id: 'ask-title', textContent: `Lock ${name} away?` }),
+      h('h2', { id: 'ask-title', textContent: `Move ${name} to Confidential?` }),
       h('p', { textContent: `${reason}, so the AI has not seen what is secret in it. It would go to the Confidential folder. If you leave it, it stays in the main folder.` }),
       others.length > 0 && h('details', {}, h('summary', { textContent: `${plural(others.length, 'more file')} like this` }), h('ul', {}, others.map(other => h('li', { textContent: other })))),
       h('div', { className: 'actions' }, primary('Move to Confidential', answer(true)), button('Leave it here', answer(false)),
@@ -543,11 +543,10 @@ function tool(event) {
 }
 
 function finish(event) {
-  job.result = event;
   job.card = null;
   job.focus = [];
   $('card').replaceChildren();
-  const left = [...job.papers.keys()].filter(path => !top(path)), sorted = inFolders();
+  const sorted = inFolders();
   const folders = [...job.shelf.values()].filter(sizeOf).length;
   for (const [name, folder] of job.shelf) if (!sizeOf(folder)) job.shelf.delete(name);
   if (event.type === 'done') {
@@ -559,7 +558,7 @@ function finish(event) {
   } else if (event.type === 'stopped') job.words = { headline: event.moved ? 'Stopped' : 'Stopped before anything moved', title: 'Stopped',
     detail: event.moved ? `${plural(sorted, 'file')} put away. ${plural(Math.max(0, job.files - sorted), 'file')} not sorted yet.` : 'Your folder is just as it was.' };
   else job.words = { headline: event.moved ? 'The run stopped early' : 'The run could not start', title: 'Problem', problem: event.message,
-    detail: event.moved ? `Your files are safe. ${plural(sorted, 'file')} put away, ${plural(Math.max(0, job.files - sorted), 'file')} not sorted yet.` : 'No files were touched.', left: left.length };
+    detail: event.moved ? `${plural(sorted, 'file')} put away, ${plural(Math.max(0, job.files - sorted), 'file')} not sorted yet.` : 'No files were touched.' };
   job.done = event.type === 'done';
   if (job.done && live && measured()) try { localStorage.setItem('pace', measured().toFixed(2)); } catch {}
   [...job.shelf.values()].forEach((folder, i) => folder.el?.style.setProperty('--i', i));
@@ -576,15 +575,16 @@ async function settle() {
     if (job !== current || view !== 'end') return;
     const record = info.runs.find(run => run.id === current.run);
     if (record?.canContinue) actions.push(primary('Continue', el => carryOn(el, current.run)));
-    else if (!current.done) actions.push(primary('Try again', async el => { el.textContent = 'Starting'; await api('organize', { directory: job.root }); }));
+    else if (!current.done) actions.push(primary('Try again', begin));
     if (record) actions.push(button('Open in Finder', () => api('reveal', { id: current.run })));
-    if (record?.canUndo) actions.push(button('Undo everything', async el => { el.textContent = 'Undoing'; await undo(current.run, current.root); }));
+    if (record?.canUndo) actions.push(button('Undo everything', el => undo(el, current.run, current.root)));
     actions.push(button('Organize another folder', goHome));
   }
   write({ ...current.words, actions });
   $('action-error').textContent = current.words.problem ?? '';
   if (current.done && current.ended && didMove(current)) await offerCompare(current);
 }
+async function begin(el) { el.textContent = 'Starting'; await api('organize', { directory: job.root }); }
 async function carryOn(el, id) { el.textContent = 'Starting'; await api('organize', { resume: id }); $('drawer').close(); }
 
 /* Before and after: the same papers, laid out as they were or as they are now */
@@ -619,7 +619,8 @@ function showing(which, state) {
   which.papers = new Map([...which.papers.values()].map(paper => { paper.path = paper[state] ?? paper.path; return [paper.path, paper]; }));
 }
 
-async function undo(id, root) {
+async function undo(el, id, root) {
+  el.textContent = 'Undoing';
   const { restored, skipped } = await api('undo', { id });
   const before = job?.run === id && view === 'end' ? job : null;
   $('drawer').close();
@@ -635,7 +636,6 @@ async function undo(id, root) {
   $('papers').replaceChildren();
   view = 'undone';
   show('end');
-  job.words = null;
   write({ headline: skipped.length ? `${plural(restored.length, 'file')} put back, ${skipped.length} left alone` : 'Everything is back where it was',
     detail: skipped.length ? 'The files below changed after the run, so they were not touched.' : `${plural(restored.length, 'file')} put back${old.size ? ', and your old folders too' : ''}.`,
     title: 'Undone', facts: skipped.map(({ path, reason }) => [`${path}: ${reason}`]),
@@ -699,7 +699,7 @@ $('open-runs').onclick = async () => {
       const moves = await api('moves', { id: run.id }).catch(() => []);
       box.append(h('ul', {}, moves.map(({ from, to }) => h('li', { textContent: `${from} is now ${to}` }))));
     } }, h('summary', { textContent: 'What moved where' })),
-    run.canUndo && !info.busy && h('div', { className: 'actions' }, run.canContinue && info.model && button('Continue', el => carryOn(el, run.id)), button('Undo everything', async el => { el.textContent = 'Undoing'; await undo(run.id, run.root); })),
+    run.canUndo && !info.busy && h('div', { className: 'actions' }, run.canContinue && info.model && button('Continue', el => carryOn(el, run.id)), button('Undo everything', el => undo(el, run.id, run.root))),
     run.blocked && h('p', { textContent: 'Undo the newer run on this folder first.' }))))
     : h('p', { textContent: 'No runs yet. Each folder you organize is listed here, and you can undo it from here.' }));
 };

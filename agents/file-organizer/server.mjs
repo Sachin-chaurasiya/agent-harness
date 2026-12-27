@@ -90,7 +90,7 @@ async function runAgent(root, names, options, emit, signal, skipQuestions = opti
         output.apply(item);
         const { type, data } = item.event;
         if (type === 'tool_started') {
-          const call = { type: 'tool', by: 'agent', id: `${item.sessionId}:${item.event.turn_id}:${data.call_id}`,
+          const call = { type: 'tool', id: `${item.sessionId}:${item.event.turn_id}:${data.call_id}`,
             name: String(data.name).replace(/^files(__|\.)/, ''), args: data.arguments };
           calls.set(data.call_id, call);
           emit({ ...call, status: 'running' });
@@ -241,7 +241,7 @@ async function startRun(root, resume) {
   const emit = emitTo(run), { signal } = run.stop;
   const before = await summary(root);
   current = run;
-  emit({ type: 'start', run: run.id, model, local, time: Date.now(), ...before, kept: earlier?.keep ?? [] });
+  emit({ type: 'start', run: run.id, ...before, kept: earlier?.keep ?? [] });
   // Not awaited: the page follows along through /api/events.
   (async () => {
     let write, status, result = {};
@@ -262,7 +262,7 @@ async function startRun(root, resume) {
       emit({ type: status, ...(status === 'error' && { message: error.message }), moved: Boolean(write) });
     } finally {
       recordWith(null);
-      await write?.({ op: 'end', status, seconds: Math.round((Date.now() - run.events[0].time) / 1000), folders: result.folders })
+      await write?.({ op: 'end', status, seconds: Math.round((Date.now() - run.events[0].at) / 1000), folders: result.folders })
         .catch(error => console.error(error));
       busy = false;
       emit({ type: 'end' });

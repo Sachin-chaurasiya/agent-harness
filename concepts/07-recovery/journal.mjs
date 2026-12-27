@@ -16,9 +16,14 @@ export function createJournal(file) {
     },
     async undo() {
       const lines = (await readFile(file, 'utf8').catch(() => '')).split('\n').filter(Boolean);
+      const moves = [];
+      for (const line of lines) {
+        // A crash can cut a line short. That move never happened, so there is nothing to undo.
+        try { moves.push(JSON.parse(line)); } catch {}
+      }
       const restored = [], skipped = [];
       // Backwards, because a later move may depend on an earlier one.
-      for (const { from, to } of lines.flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } }).reverse()) {
+      for (const { from, to } of moves.reverse()) {
         if (!await exists(to)) {
           if (!await exists(from)) skipped.push({ file: to, why: 'It is no longer there.' });
           continue;

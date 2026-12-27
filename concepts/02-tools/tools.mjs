@@ -5,7 +5,7 @@ const text = { type: 'string' };
 const object = properties => ({ type: 'object', properties, required: Object.keys(properties) });
 
 // Never trust a path from a model. Plain names only, so nothing can leave the folder.
-const plain = name => {
+export const plain = name => {
   if (typeof name !== 'string' || !name || name !== basename(name) || name.startsWith('.')) throw Error(`"${name}" is not a plain name.`);
   return name;
 };

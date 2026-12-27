@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { runAgent } from '../01-agent-loop/agent.mjs';
+import { plain } from '../02-tools/tools.mjs';
 import { chooseModel } from '../model.mjs';
 import { createJournal } from './journal.mjs';
 
@@ -9,7 +10,6 @@ const root = await mkdtemp(join(tmpdir(), 'lesson-recovery-'));
 const desk = join(root, 'desk');
 const journal = createJournal(join(root, 'journal.jsonl'));
 const show = async title => console.log(`${title}\n  ${(await readdir(desk, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name).slice(desk.length + 1)).sort().join('\n  ')}\n`);
-const plain = name => { if (typeof name !== 'string' || !name || name !== basename(name) || name.startsWith('.')) throw Error('Use a plain name.'); return name; };
 
 await mkdir(desk);
 for (const name of ['beach.png', 'bill.pdf', 'letter.txt']) await writeFile(join(desk, name), name);

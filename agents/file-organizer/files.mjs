@@ -96,6 +96,8 @@ export async function moveExact(source, target) {
   await rename(source, target); // ponytail: relative symlinks are not rewritten and may dangle
 }
 
+const explain = error => error.code ? `File system error ${error.code}` : error.message;
+
 // A taken name becomes "name (2).ext".
 async function moveInto(source, directory) {
   const info = await lstat(source);
@@ -210,7 +212,7 @@ export const operations = {
     const moved = {}, failed = {};
     for (const path of paths) {
       try { moved[path] = (await operations.move_file(root, { path, directory })).moved; } catch (error) {
-        failed[String(path)] = error.code ? `File system error ${error.code}` : error.message;
+        failed[String(path)] = explain(error);
       }
     }
     return { moved, ...(Object.keys(failed).length && { failed }) };
@@ -258,7 +260,7 @@ export const agentTools = {
       try {
         const root = await realpath(context.workspace);
         return await operations[name](root, args);
-      } catch (error) { return { error: error.code ? `File system error ${error.code}` : error.message }; }
+      } catch (error) { return { error: explain(error) }; }
     },
   }])),
 };
@@ -307,7 +309,7 @@ export async function organize(root, { emit, signal, sortBatch, ask, keep = [], 
   const pending = async () => (await unsorted(root)).filter(name => !declined.has(name));
   const act = async (name, args) => {
     signal.throwIfAborted();
-    const call = { type: 'tool', by: 'app', id: `app-${id++}`, name, args };
+    const call = { type: 'tool', id: `app-${id++}`, name, args };
     emit({ ...call, status: 'running' });
     try {
       const { moved } = await operations[name](root, args);
@@ -336,7 +338,6 @@ export async function organize(root, { emit, signal, sortBatch, ask, keep = [], 
   for (let left = await pending(); left.length; left = await pending()) {
     signal.throwIfAborted();
     const batch = left.slice(0, BATCH);
-    emit({ type: 'remaining', count: left.length });
     const confidential = [];
     for (const name of batch) if (await confidentialReason(join(root, name))) confidential.push(name);
     const result = await sortBatch(batch, { confidential, approve });
