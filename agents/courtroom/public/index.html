@@ -1,76 +1,102 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Courtroom</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230b4f5c' d='M0 0h6v16H0z'/%3E%3Cpath fill='%23f4b63f' d='M10 0h6v16h-6z'/%3E%3C/svg%3E">
-<link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/app.css">
-<script type="module" src="/app.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Courtroom</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230b4f5c' d='M0 0h6v16H0z'/%3E%3Cpath fill='%23f4b63f' d='M10 0h6v16h-6z'/%3E%3C/svg%3E"
+  />
+  <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/app.css" />
+  <script type="module" src="/app.js"></script>
 
-<p id="offline" role="alert" hidden>The app can't be reached. Check that it is still running in your terminal.</p>
-<p id="news" class="hush" aria-live="polite"></p>
+  <!-- Everything is on the page from the start. The code shows one screen at a time: the start, the
+       case or the ruling. app.js says which file does what. -->
 
-<main>
-  <form id="start" hidden>
-    <header class="top">
-      <label for="question">What do you need to decide?</label>
-      <input id="question" name="question" maxlength="300" required autocomplete="off">
-    </header>
-    <div class="rooms">
-      <section class="room a">
-        <div class="head">
-          <label for="a">One answer</label>
-          <textarea id="a" name="a" rows="2" maxlength="80">Yes</textarea>
-          <p>One agent will argue for this, with quotes from the web.</p>
-        </div>
-      </section>
-      <section class="room b">
-        <div class="head">
-          <label for="b">The other answer</label>
-          <textarea id="b" name="b" rows="2" maxlength="80">No</textarea>
-          <p>Another agent will argue for this. Neither sees how the other searches.</p>
-        </div>
-      </section>
-      <section class="wall">
-        <label for="situation">Your situation</label>
-        <textarea id="situation" name="situation" rows="4" maxlength="1000" aria-describedby="situation-help"></textarea>
-        <p id="situation-help">Anything that would change the answer: who it is for, what you have, what you can't do.</p>
-        <button class="go">Open the case</button>
-        <p id="refused" role="alert"></p>
-        <p id="missing" hidden></p>
-        <button class="plain" type="button" id="example">Watch a made-up case</button>
-        <p id="leaves">What you write goes to Anthropic, and parts of it can end up in searches sent to Exa, which may use searches to train its models. Leave out names and secrets.</p>
-      </section>
-    </div>
-  </form>
+  <p id="offline" role="alert" hidden>
+    The app can't be reached. Check that it is still running in your terminal.
+  </p>
+  <!-- Read out by screen readers. Nobody sees it. -->
+  <p id="news" class="hush" aria-live="polite"></p>
 
-  <section id="case" hidden>
-    <header class="top">
-      <h1 tabindex="-1"></h1>
-      <p id="status"></p>
-      <button class="plain" type="button" id="stop">Stop</button>
-      <button class="plain" type="button" id="back" hidden>Back to the ruling</button>
-    </header>
-    <div class="rooms">
-      <section class="room a" data-side="A"></section>
-      <section class="wall">
-        <h2>Accepted evidence</h2>
-        <p>Nothing gets here until the referee has found the quote on its page.</p>
-        <ul id="evidence"></ul>
-      </section>
-      <section class="room b" data-side="B"></section>
-    </div>
-    <form id="ask" hidden>
-      <label for="fact">Anything they should know?</label>
-      <p id="clock"></p>
-      <input id="fact" maxlength="500" autocomplete="off" aria-describedby="clock">
-      <button class="go">Tell both sides</button>
-      <button class="plain" type="button" id="skip">Go on</button>
-      <p id="late" role="alert"></p>
+  <main>
+    <!-- The start: your question, and the two answers it is about. -->
+    <form id="start" hidden>
+      <header class="top">
+        <label for="question">What do you need to decide?</label>
+        <input id="question" name="question" maxlength="300" required autocomplete="off" />
+      </header>
+      <div class="rooms">
+        <section class="room a">
+          <div class="head">
+            <label for="a">One answer</label>
+            <textarea id="a" name="a" rows="2" maxlength="80">Yes</textarea>
+            <p>One agent will argue for this, with quotes from the web.</p>
+          </div>
+        </section>
+        <section class="room b">
+          <div class="head">
+            <label for="b">The other answer</label>
+            <textarea id="b" name="b" rows="2" maxlength="80">No</textarea>
+            <p>Another agent will argue for this. Neither sees how the other searches.</p>
+          </div>
+        </section>
+        <section class="wall">
+          <label for="situation">Your situation</label>
+          <textarea
+            id="situation"
+            name="situation"
+            rows="4"
+            maxlength="1000"
+            aria-describedby="situation-help"
+          ></textarea>
+          <p id="situation-help">
+            Anything that would change the answer: who it is for, what you have, what you can't do.
+          </p>
+          <button class="go">Open the case</button>
+          <!-- Why the case could not open, and which keys are missing. -->
+          <p id="refused" role="alert"></p>
+          <p id="missing" hidden></p>
+          <button class="plain" type="button" id="example">Watch a made-up case</button>
+          <p id="leaves">
+            What you write goes to Anthropic, and parts of it can end up in searches sent to Exa,
+            which may use searches to train its models. Leave out names and secrets.
+          </p>
+        </section>
+      </div>
     </form>
-  </section>
 
-  <section id="ruling" hidden></section>
-</main>
+    <!-- The case: a room for each side, and the accepted evidence between them. rooms.js fills the
+         rooms, and data-side says whose room it is. -->
+    <section id="case" hidden>
+      <header class="top">
+        <h1 tabindex="-1"></h1>
+        <p id="status"></p>
+        <button class="plain" type="button" id="stop">Stop</button>
+        <button class="plain" type="button" id="back" hidden>Back to the ruling</button>
+      </header>
+      <div class="rooms">
+        <section class="room a" data-side="A"></section>
+        <section class="wall">
+          <h2>Accepted evidence</h2>
+          <p>Nothing gets here until the referee has found the quote on its page.</p>
+          <ul id="evidence"></ul>
+        </section>
+        <section class="room b" data-side="B"></section>
+      </div>
+      <!-- Between the rounds: the person can add something. -->
+      <form id="ask" hidden>
+        <label for="fact">Anything they should know?</label>
+        <p id="clock"></p>
+        <input id="fact" maxlength="500" autocomplete="off" aria-describedby="clock" />
+        <button class="go">Tell both sides</button>
+        <button class="plain" type="button" id="skip">Go on</button>
+        <p id="late" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- The ruling, made by ruling.js. -->
+    <section id="ruling" hidden></section>
+  </main>
 </html>

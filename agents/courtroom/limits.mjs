@@ -1,0 +1,17 @@
+// Every limit of a case, in one place, so you can see at a glance what a case may cost.
+
+export const LIMITS = {
+  // What each side may do in round 1 and in round 2.
+  // Round 2 is smaller because it is for answering the other side, not for starting over.
+  1: { searches: 3, points: 3 },
+  2: { searches: 2, points: 2 },
+
+  // How often one side may go around the agent loop in one round.
+  steps: 10,
+
+  // What one side may read and write in the whole case. This is what caps the bill.
+  tokens: 200_000,
+};
+
+// The other side and the judge read these texts too, so one long text would cost money many times.
+export const MAX_CHARACTERS = { claim: 400, answer: 800, fact: 500 };

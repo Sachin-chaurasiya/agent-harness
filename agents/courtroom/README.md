@@ -72,7 +72,7 @@ What leaves your computer: your question, your situation and anything you add go
 | **Limits** | Round 1: 3 searches and 3 points a side. Round 2: 2 and 2. Code does the counting. Each side also has a budget of 200,000 tokens. |
 | **Recovery** | One retry when the model fails. If a side still fails, or never gets to bring evidence because its searches fail or its budget runs out, there is no ruling. A case with one side isn't fair. You can stop a case at any time. |
 | **Showing work** | Every search, accepted point, thrown-out quote and answer appears as it happens, in the page or the terminal. Reloading the page brings back the whole case. |
-| **Testing** | 36 tests that run in about a second with no key |
+| **Testing** | 42 tests that run in about a second with no key |
 
 **Known weak spots**
 
@@ -95,13 +95,21 @@ What leaves your computer: your question, your situation and anything you add go
 
 | File | What it does |
 | --- | --- |
-| [referee.mjs](referee.mjs) | Checks quotes and rulings. Start here: it is short, and it is the point of this agent. |
-| [court.mjs](court.mjs) | The rounds, the tools, and who gets to see what |
+| [court.mjs](court.mjs) | One case, from the question to the ruling. Start here. |
+| [referee.mjs](referee.mjs) | Checks every quote and ruling, without AI. It is the point of this agent. |
+| [page-text.mjs](page-text.mjs) | Makes a quote and a page comparable without changing what they mean |
+| [side-tools.mjs](side-tools.mjs) | What a side can do in a round, and how much of it |
+| [judge.mjs](judge.mjs) | Reads the evidence in both orders and rules |
+| [prompts.mjs](prompts.mjs) | What the sides and the judge are told, and so who gets to see what |
+| [model-guards.mjs](model-guards.mjs) | One retry, stopping, and no needless last request |
+| [limits.mjs](limits.mjs) | Every limit in one place |
 | [exa.mjs](exa.mjs) | Web search as one function |
 | [example.mjs](example.mjs) | The made-up case |
 | [server.mjs](server.mjs) | Connects the court to the page, and keeps other websites out |
-| [public/](public/) | The two rooms |
-| [run.mjs](run.mjs) | What you see in the terminal |
+| [current-case.mjs](current-case.mjs) | The open case, and the pages that watch it |
+| [public/](public/) | The two rooms. Start at [app.js](public/app.js). |
+| [run.mjs](run.mjs) | The courtroom in the terminal |
+| [narrator.mjs](narrator.mjs) | Tells what happens in a case, line by line |
 
 Lessons used here: [the loop](../../concepts/01-agent-loop/), [what the model sees](../../concepts/04-what-it-sees/), [limits](../../concepts/06-limits/), [showing the work](../../concepts/08-showing-work/), [testing](../../concepts/09-testing/) and [text from strangers](../../concepts/10-strangers/).
 
