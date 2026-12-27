@@ -13,8 +13,8 @@ const FORMATS = [
   /(?<![A-Za-z0-9])SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{30,}/g, // SendGrid
   /(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, // JWT
 ];
-const ASSIGNED = /((?:api|access|secret|private|auth)[ _-]?(?:key|token)|client[ _-]?secret|(?:bearer|auth|access)[ _-]?token|secret|passw(?:or)?d)(["'`]?\s*(?:[:=]+>?|\bis\b)\s*["'`]?(?:bearer\s+)?)(?=[A-Za-z_+/=.~-]*\d)([A-Za-z0-9_+/=.~-]{16,})/gi;
-const BEARER = /(\bbearer\s+)(?=[A-Za-z_+/=.~-]*\d)([A-Za-z0-9_+/=.~-]{20,})/gi;
+const ASSIGNED = /((?:api|access|secret|private|auth)[ _-]?(?:key|token)|client[ _-]?secret|(?:bearer|auth|access)[ _-]?token|secret|passw(?:or)?d)(["'`]?\s*(?:[:=]+>?|\bis\b)\s*["'`]?(?:bearer\s+)?)(?=[A-Za-z_+/=.~-]{0,200}\d)([A-Za-z0-9_+/=.~-]{16,})/gi;
+const BEARER = /(\bbearer\s+)(?=[A-Za-z_+/=.~-]{0,200}\d)([A-Za-z0-9_+/=.~-]{20,})/gi;
 const MARK = '[REDACTED]';
 
 export function redactKeys(text) {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { link, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, symlink, writeFile } from 'node:fs/promises';
+import { appendFile, chmod, link, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -9,7 +9,7 @@ process.env.HOME = home;
 const { redactKeys } = await import('./secrets.mjs');
 const { createPreferences } = await import('./preferences.mjs');
 const { runStore } = await import('./runs.mjs');
-const { look, operations, organize, recordWith, resolveRoot } = await import('./files.mjs');
+const { agentTools, endRecord, look, operations, organize, recordWith, resolveRoot } = await import('./files.mjs');
 
 async function fixture(name, files) {
   const root = join(home, name);
@@ -97,6 +97,12 @@ const keys = {
   aws: 'AKIA' + 'ABCDEFGHIJ234567', github: fill('gh' + 'p_', 36), google: fill('AI' + 'za', 35),
   slack: 'xox' + 'b-123456789012-abcdef', jwt: ['ey' + 'JhbGciOiJI', 'ey' + 'JzdWIiOiIx', 'c2lnbmF0dXJl'].join('.'),
 };
+
+test('a file full of half-written secrets is checked quickly', () => {
+  const started = Date.now();
+  redactKeys('secret='.repeat(30_000));
+  assert.ok(Date.now() - started < 1000, `took ${Date.now() - started} ms`);
+});
 
 test('redacts every known key and assigned secrets, and leaves ordinary text alone', () => {
   for (const [name, key] of Object.entries(keys)) {
@@ -403,5 +409,126 @@ test('an undo that was cut off at its last step can be finished', async () => {
   await write({ op: 'move', from: join(root, 'New/a.txt'), to: join(root, 'old/a.txt'), size, mtime: mtimeMs });
   await rename(join(root, 'New/a.txt'), join(root, 'old/a.txt'));
   await store.undo('cutundo');
+  assert.deepEqual(await tree(root), before);
+});
+
+test('nothing moves without a note once a run has ended, even in the middle of a batch', async () => {
+  const files = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`${i}.txt`, String(i)]));
+  const root = await fixture('late', files);
+  const before = await tree(root);
+  let notes = 0;
+  const write = await store.start('late', root), stop = new AbortController();
+  recordWith(async entry => { await write(entry); if (++notes === 8) { stop.abort(); endRecord(); } });
+  await operations.create_subdirectory(root, { name: 'New' });
+  const { execute } = agentTools.tools.move_files;
+  await execute({ paths: Object.keys(files), directory: 'New' }, { signal: stop.signal, workspace: root });
+  assert.equal((await readdir(join(root, 'New'))).length, 7);
+  await assert.rejects(operations.move_file(root, { path: '20.txt', directory: 'New' }), /ended/);
+  recordWith(null);
+  assert.equal((await store.undo('late')).restored.length, 7);
+  assert.deepEqual(await tree(root), before);
+});
+
+test('two apps with the same name both stay whole, now and in the next run', async () => {
+  const root = await fixture('apps', { 'Mac/Tool.app/Info.plist': 'mac', 'Old/Tool.app/Info.plist': 'old' });
+  const before = await tree(root);
+  for (const id of ['apps1', 'apps2']) { await recorded(id, root, async () => {}); await new Promise(resolve => setTimeout(resolve, 5)); }
+  assert.deepEqual((await readdir(join(root, 'Other'))).sort(), ['Tool (2).app', 'Tool.app']);
+  await store.undo('apps2');
+  await store.undo('apps1');
+  assert.deepEqual(await tree(root), before);
+});
+
+test('undo follows a file that the model spelled differently', { skip: process.platform !== 'darwin' && 'only a Mac finds both spellings' }, async () => {
+  const root = await fixture('spelling', { 'old/Report.TXT': 'r', 'old/r\u00e9sum\u00e9.txt': 'e' });
+  const before = await tree(root);
+  await recorded('spelling', root, async () => { await put(root, 'report.txt', 'New'); await put(root, 're\u0301sume\u0301.txt', 'New'); });
+  assert.deepEqual((await store.undo('spelling')).skipped, []);
+  assert.deepEqual(await tree(root), before);
+});
+
+test('one file that cannot be read or moved does not stop the rest, and is named at the end', { skip: process.getuid() === 0 && 'root may read everything' }, async () => {
+  const root = await fixture('stuck', { 'a.txt': 'a', 'locked.txt': 'x', 'shut/inside.txt': 'i', 'b.txt': 'b' });
+  await chmod(join(root, 'locked.txt'), 0);
+  await chmod(join(root, 'shut'), 0o500);
+  const seen = [];
+  const { stuck } = await run(root, async names => { seen.push(...names); for (const name of names) await put(root, name, 'New'); return { status: 'completed' }; });
+  assert.deepEqual(seen, ['a.txt', 'b.txt']);
+  assert.deepEqual(stuck.map(({ path }) => path).sort(), ['locked.txt', 'shut/inside.txt']);
+  assert.match(stuck[0].reason, /permission/);
+  await chmod(join(root, 'shut'), 0o700);
+});
+
+test('a record that cannot be written ends the run before anything else moves', async () => {
+  const root = await fixture('norecord', { 'x/a.txt': 'a', 'x/b.txt': 'b' });
+  const before = await tree(root);
+  recordWith(async () => { throw Object.assign(Error('full'), { code: 'ENOSPC' }); });
+  await assert.rejects(run(root, async () => ({ status: 'completed' })), /could not be written \(the disk is full\)/);
+  recordWith(null);
+  assert.deepEqual(await tree(root), before);
+});
+
+test('undo leaves an app alone that was not part of the run', async () => {
+  const root = await fixture('stranger', { 'sub/T.app/run': 'old' });
+  await recorded('stranger', root, async () => { await put(root, 'T.app', 'Apps'); });
+  await rm(join(root, 'Apps/T.app'), { recursive: true });
+  await mkdir(join(root, 'T.app'));
+  await writeFile(join(root, 'T.app/run'), 'new');
+  assert.equal((await store.undo('stranger')).skipped.length, 1);
+  assert.equal(await readFile(join(root, 'T.app/run'), 'utf8'), 'new');
+});
+
+test('undo gives folders their old access settings back', async () => {
+  const root = await fixture('access', { 'private/a.txt': 'a', 'open/b.txt': 'b' });
+  await chmod(join(root, 'private'), 0o700);
+  await chmod(join(root, 'open'), 0o755);
+  await recorded('access', root, async names => { for (const name of names) await put(root, name, 'New'); });
+  await store.undo('access');
+  assert.deepEqual(await Promise.all(['private', 'open'].map(async name => (await lstat(join(root, name))).mode & 0o777)), [0o700, 0o755]);
+});
+
+test('nothing can be taken out of, or put into, an app or a code project', async () => {
+  const root = await fixture('whole', { 'repo/.git/HEAD': 'h', 'repo/src/x.js': 'x', 'T.app/Contents/run': 'r', 'a.txt': 'a' });
+  for (const [path, directory] of [['repo/src/x.js', '.'], ['repo/.git/HEAD', '.'], ['T.app/Contents/run', '.'], ['a.txt', 'repo/src'], ['a.txt', 'T.app/Contents']])
+    await assert.rejects(operations.move_file(root, { path, directory }), /one piece|Create that/, path);
+});
+
+test('two files that reach for the same name at the same time both get a note', async () => {
+  const root = await fixture('same', { 'a/n.txt': 'A', 'b/n.txt': 'B' });
+  const before = await tree(root);
+  recordWith(await store.start('same', root));
+  await operations.create_subdirectory(root, { name: 'New' });
+  await Promise.all(['a/n.txt', 'b/n.txt'].map(path => operations.move_file(root, { path, directory: 'New' })));
+  recordWith(null);
+  assert.equal((await store.undo('same')).restored.length, 2);
+  assert.deepEqual(await tree(root), before);
+});
+
+test('a note that a crash cut in half does not swallow the next one', async () => {
+  const root = await fixture('half', { 'a.txt': 'a', 'b.txt': 'b' });
+  const before = await tree(root);
+  recordWith(await store.start('half', root));
+  await put(root, 'a.txt', 'New');
+  await appendFile(join(home, 'runs/half.jsonl'), '\n{"time":1,"op":"mo');
+  recordWith((await store.resume('half')).write);
+  await put(root, 'b.txt', 'New');
+  recordWith(null);
+  assert.equal((await store.undo('half')).restored.length, 2);
+  assert.deepEqual(await tree(root), before);
+});
+
+test('every kind of .env file is refused, and a Keynote presentation is not mistaken for a key', async () => {
+  const root = await fixture('kinds', { '.env.local': 'PASSWORD=hunter2', '.env.production': 'x', '.env.example': 'PASSWORD=', 'talk.key': 'PK\x03\x04 slides', 'server.key': 'abc' });
+  for (const path of ['.env.local', '.env.production', 'server.key']) await assert.rejects(operations.read_file(root, { path }), /not allowed/, path);
+  for (const path of ['.env.example', 'talk.key']) await operations.read_file(root, { path });
+});
+
+test('a name at the limit of what a disk allows still gets a number', async () => {
+  const name = `${'n'.repeat(251)}.txt`;
+  const root = await fixture('longname', { [`a/${name}`]: 'A', [`b/${name}`]: 'B' });
+  const before = await tree(root);
+  await recorded('longname', root, async names => { for (const item of names) await put(root, item, 'New'); });
+  assert.equal((await readdir(join(root, 'New'))).length, 2);
+  await store.undo('longname');
   assert.deepEqual(await tree(root), before);
 });

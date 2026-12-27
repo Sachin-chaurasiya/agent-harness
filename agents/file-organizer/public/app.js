@@ -306,7 +306,7 @@ async function refresh() {
   const last = info.runs[0];
   $('places').replaceChildren(...info.places.map(name => button(name, () => { $('directory').value = name; return look(name); }, '')));
   const note = [];
-  if (!info.model) note.push(h('div', { className: 'note' }, h('p', {}, 'No AI model is set up yet. Put your key in the ', h('code', { textContent: '.env' }), ' file as ', h('code', { textContent: 'ANTHROPIC_API_KEY' }), ', then restart the app. You can still look inside a folder.')));
+  if (!info.model) note.push(h('div', { className: 'note' }, h('p', {}, 'No AI model is set up yet. Put your key in the ', h('code', { textContent: '.env' }), ' file in this app’s own folder (agents/file-organizer) as ', h('code', { textContent: 'ANTHROPIC_API_KEY' }), ', then restart the app. You can still look inside a folder.')));
   else if (last?.status === 'interrupted' && !info.busy && last.canUndo)
     note.push(h('div', { className: 'note' }, h('p', { textContent: `The last run on ${last.root} was cut off after moving ${plural(last.changed, 'file')}.` }),
       h('div', { className: 'actions' }, last.canContinue && info.model && primary('Continue', el => carryOn(el, last.id)), button('Undo it', el => undo(el, last.id, last.root)))));
@@ -550,11 +550,11 @@ function finish(event) {
   const folders = [...job.shelf.values()].filter(sizeOf).length;
   for (const [name, folder] of job.shelf) if (!sizeOf(folder)) job.shelf.delete(name);
   if (event.type === 'done') {
-    const { declined } = event;
+    const { declined, stuck } = event;
     job.words = { headline: sorted ? `${plural(sorted, 'file')}, ${plural(folders, 'folder')}, all put away` : 'Nothing needed sorting',
       detail: sorted ? 'Open a folder to see what went in it.' : '', title: 'Done',
-      facts: declined.length ? [[`You kept ${declined.join(', ')} in the main folder.`, 'lock']] : [] };
-    if (declined.length) job.words.headline = `${plural(sorted, 'file')} put away in ${plural(folders, 'folder')}`;
+      facts: [...(declined.length ? [[`You kept ${declined.join(', ')} in the main folder.`, 'lock']] : []), ...stuck.map(({ path, reason }) => [`${path} was left where it is: ${reason}.`])] };
+    if (declined.length || stuck.length) job.words.headline = `${plural(sorted, 'file')} put away in ${plural(folders, 'folder')}`;
   } else if (event.type === 'stopped') job.words = { headline: event.moved ? 'Stopped' : 'Stopped before anything moved', title: 'Stopped',
     detail: event.moved ? `${plural(sorted, 'file')} put away. ${plural(Math.max(0, job.files - sorted), 'file')} not sorted yet.` : 'Your folder is just as it was.' };
   else job.words = { headline: event.moved ? 'The run stopped early' : 'The run could not start', title: 'Problem', problem: event.message,
@@ -576,7 +576,7 @@ async function settle() {
     const record = info.runs.find(run => run.id === current.run);
     if (record?.canContinue) actions.push(primary('Continue', el => carryOn(el, current.run)));
     else if (!current.done) actions.push(primary('Try again', begin));
-    if (record) actions.push(button('Open in Finder', () => api('reveal', { id: current.run })));
+    if (record && info.finder) actions.push(button('Open in Finder', () => api('reveal', { id: current.run })));
     if (record?.canUndo) actions.push(button('Undo everything', el => undo(el, current.run, current.root)));
     actions.push(button('Organize another folder', goHome));
   }

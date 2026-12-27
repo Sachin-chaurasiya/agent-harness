@@ -16,7 +16,7 @@ npm ci --ignore-scripts
 cp .env.example .env
 ```
 
-Fill in one provider in `.env` ([see below](#choose-a-model)), then:
+This app reads only the `.env` file in its own folder, not the one the lessons use. Fill in one provider in it ([see below](#choose-a-model)), then:
 
 ```bash
 npm start
@@ -24,7 +24,7 @@ npm start
 
 Open http://localhost:4173. **Try it on a copy of a folder first.** Organizing first takes every file out of its subfolder and into the main folder, then sorts from there. You can undo a run, but a copy is safer still.
 
-What leaves your computer: file names, the first 4 KB of the text files it opens, and your saved answers about how to sort. API keys it recognizes are removed before that. To keep everything on your computer, use a local model.
+What leaves your computer: file names, the first 4,000 characters or so of the text files it opens, and your saved answers about how to sort. API keys it recognizes are removed before that. To keep everything on your computer, use a local model.
 
 ### Choose a model
 
@@ -46,13 +46,13 @@ If both keys are filled in, Anthropic is used. The model must be able to call to
 | **Built with** | [OpenWorker Harness SDK](https://www.npmjs.com/package/@openworkerai/harness-sdk) `0.1.0-beta.6`, with Anthropic, OpenAI or a local model |
 | **Loop** | Files go to the model in rounds of up to 40. If a round is cut off, what is left goes into the next one. Files that a finished round missed go into a folder called "Other". |
 | **Tools** | List a folder, read a file, make a folder, remove an empty folder, move one file, move many, move to Confidential |
-| **What it sees** | File names and the first 4 KB of text. Known kinds of API key are cut out first. `.env` and `.key` files can't be read at all. |
+| **What it sees** | File names and the first 4,000 characters or so of text. Known kinds of API key are cut out first. `.env` files, `.env.local` and the like, and `.key` files can't be read at all. |
 | **Permission** | A person must approve every move into Confidential, and nothing else sorts those files. It does not ask before the first step, which takes all files out of their subfolders. So a file you say no to ends up in the main folder, not where it started. |
 | **Memory** | How you like things sorted, asked once in one or two questions. You can see it and delete it. |
 | **Limits** | 120 model calls per round, one run at a time, only folders inside your home folder |
-| **Recovery** | Every move is written down before it is made. Undo puts files back where it can, and lists any it left alone because they were edited, moved or replaced since. A stopped run can continue. |
+| **Recovery** | Every move is written down before it is made. Undo puts files back where it can, and lists any it left alone because they were edited, moved or replaced since. A stopped run can continue. A file it can't read or move is left where it is and named at the end. The last 50 runs are kept in the list. |
 | **Showing work** | Every tool call appears in the log, and on the desk as a moving paper |
-| **Testing** | 22 tests that run in about a second with no model |
+| **Testing** | 35 tests that run in a second or two with no model |
 
 **Known weak spots**
 
@@ -65,7 +65,9 @@ If both keys are filled in, Anthropic is used. The model must be able to call to
 
 - **A run that hit its limit was reported as completed.** So leftover files were swept into "Other". Read the limit field as well, and give leftovers another round.
 - **A tool that moves many files was faster. Asking the model to group its calls was not.** With instructions to group its calls, sorting 48 files took 112 seconds. With a tool that moves many files, it took 67. Each is a single run, so take the direction seriously and the exact numbers less so.
-- **A crash could hide a move from undo.** The app moved a file first and wrote it down after. Now the note comes first. We killed the program 778 times at random moments, while sorting and while undoing, and undo restored all 400 test folders exactly.
+- **A crash could hide a move from undo.** The app moved a file first and wrote it down after. Now the note comes first. We killed the program 687 times at random moments, while sorting, continuing and undoing, and cut 321 notes in half. Undo restored all 300 test folders exactly.
+- **Stop did not stop everything.** A batch of moves already under way went on after the app said "stopped", with no notes. In a test, undo then found 3 of 40 files. Now the record closes when a run ends, and nothing moves without it.
+- **Two apps with the same name cost one of them.** The second became `Tool.app (2)`, which no longer counts as an app, and the next run took it apart. Now it becomes `Tool (2).app`.
 - **Saying no to a question ended the run.** The harness accepts only the answers the model offered, so a reply such as "don't ask me" broke it. The app now starts again with questions switched off.
 - **The model summed up the wrong thing.** After 48 files it reported "I sorted all eight items", because it only knew its last round. Counts on screen now come from the app, never from the model.
 - **Screenshots hid the bugs in the motion.** Papers landed beside their folders, and folders disappeared. Only a frame by frame recording showed it.

@@ -5,7 +5,7 @@ import { mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promi
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { AttemptOutput, Harness } from '@openworkerai/harness-sdk';
-import { agentTools, look, organize, recordWith, resolveRoot } from './files.mjs';
+import { agentTools, endRecord, look, organize, recordWith, resolveRoot } from './files.mjs';
 import { createPreferences } from './preferences.mjs';
 import { runStore } from './runs.mjs';
 
@@ -22,7 +22,7 @@ function chooseModel() {
   if (env.OPENAI_API_KEY)
     return { provider: { name: 'OpenAI', api: 'responses', baseUrl: 'https://api.openai.com/v1', ...memoryKey('OPENAI_API_KEY') }, model: env.MODEL_ID };
   const baseUrl = env.MODEL_BASE_URL || 'http://127.0.0.1:11434/v1';
-  return { provider: { name: `Local-${hash(baseUrl)}`, api: 'chat-completions', baseUrl }, model: env.MODEL_ID, local: true };
+  return { provider: { name: `Local-${hash(baseUrl)}`, api: 'chat-completions', baseUrl }, model: env.MODEL_ID, local: ['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseUrl).hostname) };
 }
 
 const INSTRUCTIONS = `You organize files into subdirectories of one folder, using the files tools.
@@ -261,7 +261,7 @@ async function startRun(root, resume) {
       if (status === 'error') console.error(error);
       emit({ type: status, ...(status === 'error' && { message: error.message }), moved: Boolean(write) });
     } finally {
-      recordWith(null);
+      endRecord();
       await write?.({ op: 'end', status, seconds: Math.round((Date.now() - run.events[0].at) / 1000), folders: result.folders })
         .catch(error => console.error(error));
       busy = false;
@@ -292,7 +292,7 @@ async function exclusive(work, keep = false) {
 const api = {
   async home() {
     const names = (await readdir(home, { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name);
-    return { model, local, places: ['Downloads', 'Desktop', 'Documents'].filter(name => names.includes(name)),
+    return { model, local, finder: process.platform === 'darwin', places: ['Downloads', 'Desktop', 'Documents'].filter(name => names.includes(name)),
       preferences: remembered, runs: (await runs.list()).map(run => ({ ...run, root: label(run.root) })), busy };
   },
   // Folder names for the suggestions under the path box.
@@ -383,6 +383,11 @@ async function shutdown() {
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
+// The port first: a second copy must not touch the state of the one that is already running.
+await new Promise((resolve, reject) => server.once('error', reject).listen(PORT, '127.0.0.1', resolve)).catch(error => {
+  console.error(error.code === 'EADDRINUSE' ? `Port ${PORT} is taken. The file organizer may already be running. To use another one: PORT=4175 npm start` : error);
+  process.exit(1);
+});
 await startHarness();
-server.listen(PORT, '127.0.0.1', () => console.log(`File organizer: http://localhost:${PORT} (model: ${model ?? 'not set'})`));
+console.log(`File organizer: http://localhost:${PORT} (model: ${model ?? 'not set'})`);
 if (model && !remembered) checkMemory().catch(() => {});
