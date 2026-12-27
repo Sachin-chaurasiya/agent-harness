@@ -32,6 +32,6 @@ An agent moves three files. In the meantime you write a new file with the same n
 
 ## In a real agent
 
-The [file organizer](../../agents/file-organizer/) can undo a whole run, or continue one that was stopped, from a similar list. It still writes each note after the move, so a crash in between can leave a move that nobody knows about. After an undo in testing, every one of its 48 files was back in its old place, unchanged.
+The [file organizer](../../agents/file-organizer/) can undo a whole run, or continue one that was stopped, from a similar list. It used to write each note after the move, the very mistake this lesson warns about. Now it writes the note first, and checks after a crash whether the last moves really happened. After an undo in testing, every one of its 48 files was back in its old place, unchanged.
 
 Before: [6. Limits](../06-limits/). Next: [8. Showing the work](../08-showing-work/)

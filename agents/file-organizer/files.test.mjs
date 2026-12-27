@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, realpath, rename, symlink, writeFile } from 'node:fs/promises';
+import { link, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -317,5 +317,91 @@ test('move_files moves what it can, keeps secrets back, and undo covers every fi
   assert.deepEqual(moved, { 'a.txt': 'New/a.txt', 'b.txt': 'New/b.txt' });
   assert.deepEqual(Object.keys(failed), ['.env', 'gone.txt', '../x']);
   await store.undo('many');
+  assert.deepEqual(await tree(root), before);
+});
+
+// Stops the app dead at the nth note: either just before it is written, or just after.
+const crashAt = (write, n, written) => {
+  let notes = 0;
+  return async entry => {
+    if (++notes === n && written) await write(entry);
+    if (notes >= n) throw Error('crash');
+    await write(entry);
+  };
+};
+
+test('whenever the app crashes, undo still finds every file, and a continued run can still be undone', async () => {
+  let points = 0;
+  for (const written of [false, true]) for (let n = 1, crashed = true; crashed; n++) for (const next of ['undo', 'continue']) {
+    const id = `crash-${written ? 'after' : 'before'}-${n}-${next}`;
+    const root = await fixture(id, { 'A/n.txt': 'from A', 'B/n.txt': 'from B', 'B/deep/x.txt': 'x', 'T.app/run': 'app' });
+    await mkdir(join(root, 'empty'));
+    const before = await tree(root);
+    // Moves at the same time, as a model may ask for, and lets them all finish or fail before going on.
+    const sort = async names => {
+      const failed = (await Promise.allSettled(names.map(name => put(root, name, 'New')))).find(({ status }) => status === 'rejected');
+      if (failed) throw failed.reason;
+    };
+    const write = await store.start(id, root);
+    recordWith(crashAt(write, n, written));
+    crashed = await run(root, async names => { await sort(names); return { status: 'completed' }; }).then(() => false, () => true);
+    recordWith(null);
+    if (!crashed) await write({ op: 'end', status: 'stopped' });
+    const { canUndo, canContinue } = (await store.list()).find(item => item.id === id);
+    if (next === 'continue' && canContinue) {
+      const again = await store.resume(id);
+      await again.write({ op: 'resume' });
+      recordWith(again.write);
+      await organize(root, { emit: () => {}, signal: new AbortController().signal, keep: again.keep, ask: () => assert.fail('no secrets here'), sortBatch: async names => { await sort(names); return { status: 'completed' }; } });
+      recordWith(null);
+      await again.write({ op: 'end', status: 'done' });
+      assert.deepEqual((await readdir(join(root, 'New'))).sort(), ['T.app', 'n (2).txt', 'n.txt', 'x.txt'], id);
+    }
+    if (canUndo) assert.deepEqual((await store.undo(id)).skipped, [], id);
+    assert.deepEqual(await tree(root), before, id);
+    points += crashed;
+  }
+  assert.ok(points > 20, `only ${points} crashes were tried`);
+});
+
+test('a file caught halfway, under both names at once, is put back once', async () => {
+  const root = await fixture('halfway', { 'a.txt': 'a' });
+  const write = await store.start('halfway', root);
+  await mkdir(join(root, 'New'));
+  const { size, mtimeMs } = await lstat(join(root, 'a.txt'));
+  await write({ op: 'mkdir', path: join(root, 'New') });
+  await write({ op: 'move', from: join(root, 'a.txt'), to: join(root, 'New/a.txt'), size, mtime: mtimeMs });
+  await link(join(root, 'a.txt'), join(root, 'New/a.txt'));
+  assert.deepEqual((await store.undo('halfway')).skipped, []);
+  assert.deepEqual(await tree(root), { 'a.txt': 'a' });
+});
+
+test('undo never deletes a file that is only reachable by two paths', async () => {
+  const root = await fixture('alias', { 'old/a.txt': 'a' });
+  await recorded('alias', root, async names => { for (const name of names) await put(root, name, 'New'); });
+  // The place it was last in now leads to where it is.
+  await symlink(join(root, 'New'), join(root, 'old'));
+  const write = await store.start('alias2', root);
+  const { size, mtimeMs } = await lstat(join(root, 'New/a.txt'));
+  await write({ op: 'move', from: join(root, 'old/a.txt'), to: join(root, 'New/a.txt'), size, mtime: mtimeMs });
+  await store.undo('alias2');
+  assert.equal(await readFile(join(root, 'New/a.txt'), 'utf8'), 'a');
+});
+
+test('an undo that was cut off at its last step can be finished', async () => {
+  const root = await fixture('cutundo', { 'old/a.txt': 'a' });
+  await mkdir(join(root, 'empty'));
+  const before = await tree(root);
+  const write = await store.start('cutundo', root);
+  recordWith(write);
+  await run(root, async names => { for (const name of names) await put(root, name, 'New'); return { status: 'completed' }; });
+  recordWith(null);
+  // What an undo leaves when it stops right after the last file is back.
+  await mkdir(join(root, 'old'));
+  await write({ op: 'mkdir', path: join(root, 'old') });
+  const { size, mtimeMs } = await lstat(join(root, 'New/a.txt'));
+  await write({ op: 'move', from: join(root, 'New/a.txt'), to: join(root, 'old/a.txt'), size, mtime: mtimeMs });
+  await rename(join(root, 'New/a.txt'), join(root, 'old/a.txt'));
+  await store.undo('cutundo');
   assert.deepEqual(await tree(root), before);
 });

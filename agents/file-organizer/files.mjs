@@ -88,7 +88,11 @@ export async function moveExact(source, target) {
   if ((await lstat(source)).isFile()) {
     try {
       await link(source, target);
-      return await unlink(source);
+      try { return await unlink(source); } catch (error) {
+        if (!await stat(source)) return; // already gone, so the new name is the only one left
+        await unlink(target);
+        throw error;
+      }
     } catch (error) {
       if (!['ENOTSUP', 'EPERM', 'EOPNOTSUPP', 'EMLINK'].includes(error.code) || await stat(target)) throw error;
     }
@@ -98,6 +102,17 @@ export async function moveExact(source, target) {
 
 const explain = error => error.code ? `File system error ${error.code}` : error.message;
 
+// Notes every move before making it, so a crash can't leave a move that nobody knows about.
+export async function noteThenMove(source, target, write) {
+  const { size, mtimeMs: mtime } = await lstat(source);
+  await write({ op: 'move', from: source, to: target, size, mtime });
+  try { await moveExact(source, target); } catch (error) {
+    // It didn't happen. A note in the other direction cancels the first one.
+    await write({ op: 'move', from: target, to: source, size, mtime });
+    throw error;
+  }
+}
+
 // A taken name becomes "name (2).ext".
 async function moveInto(source, directory) {
   const info = await lstat(source);
@@ -105,20 +120,21 @@ async function moveInto(source, directory) {
   const stem = basename(source, ext);
   for (let n = 1; ; n++) {
     const target = join(directory, n === 1 ? stem + ext : `${stem} (${n})${ext}`);
-    try { await moveExact(source, target); } catch (error) {
+    if (await stat(target)) continue;
+    try { await noteThenMove(source, target, record); } catch (error) {
       if (error.code === 'EEXIST') continue;
       throw error;
     }
-    await record({ op: 'move', from: source, to: target, size: info.size, mtime: info.mtimeMs });
     return target;
   }
 }
 
 // Returns false when the folder is missing or still holds something.
-export async function removeEmpty(path) {
+export async function removeEmpty(path, note = async () => {}) {
   if (!(await stat(path))?.isDirectory()) return false;
   const names = await readdir(path);
   if (names.some(name => !JUNK.has(name))) return false;
+  await note({ op: 'rmdir', path });
   for (const name of names) await unlink(join(path, name));
   await rmdir(path);
   return true;
@@ -180,8 +196,8 @@ export const operations = {
     const existing = await stat(target);
     if (existing && !existing.isDirectory()) throw Error('A file already has that name.');
     if (!existing) {
-      await mkdir(target);
       await record({ op: 'mkdir', path: target });
+      await mkdir(target, { recursive: true }); // another call may have just made it
     }
     return { directory: clean, existed: Boolean(existing) };
   },
@@ -189,8 +205,7 @@ export const operations = {
     const target = await scoped(root, path);
     if (target === root) throw Error('The main folder cannot be removed.');
     if (!(await lstat(target)).isDirectory()) throw Error('Not a folder.');
-    if (!await removeEmpty(target)) throw Error('That folder is not empty.');
-    await record({ op: 'rmdir', path: target });
+    if (!await removeEmpty(target, record)) throw Error('That folder is not empty.');
     return { removed: path };
   },
   async move_file(root, { path, directory }) {
@@ -223,8 +238,8 @@ export const operations = {
     if (!await confidentialReason(source)) throw Error('This file is not confidential. Use move_file.');
     const target = join(root, CONFIDENTIAL);
     if (!await stat(target)) {
-      await mkdir(target);
       await record({ op: 'mkdir', path: target });
+      await mkdir(target, { recursive: true }); // another call may have just made it
     }
     if (!(await lstat(target)).isDirectory()) throw Error('A file named Confidential is in the way.');
     if (dirname(source) === target) throw Error('The file is already there.');

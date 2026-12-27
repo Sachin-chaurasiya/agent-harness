@@ -1,8 +1,8 @@
-import { appendFile, lstat, mkdir, readFile, readdir } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, readdir, unlink } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
-import { inside, moveExact, removeEmpty, stat } from './files.mjs';
+import { inside, noteThenMove, removeEmpty, stat } from './files.mjs';
 
-// One file per run: a header, then every change in order, then how it ended. Undo replays it backwards.
+// One file per run: a header, then every change in order, each noted before it is made, then how it ended. Undo replays it backwards.
 export function runStore(directory) {
   const file = id => join(directory, `${id}.jsonl`);
   const append = (id, entry) => appendFile(file(id), JSON.stringify({ time: Date.now(), ...entry }) + '\n');
@@ -23,7 +23,7 @@ export function runStore(directory) {
       if (op !== 'move') continue;
       const first = moved.get(from)?.from ?? from;
       moved.delete(from);
-      moved.set(to, { from: first, size, mtime });
+      moved.set(to, { from: first, last: from, size, mtime });
     }
     const existed = new Map();
     for (const { op, path } of ops) if ((op === 'mkdir' || op === 'rmdir') && !existed.has(path)) existed.set(path, op === 'rmdir');
@@ -40,16 +40,28 @@ export function runStore(directory) {
     return sorted.map((run, index) => {
       const changed = [...run.moved].filter(([to, { from }]) => to !== from).length;
       const later = sorted.slice(0, index).some(other => !other.undone && other.moved.size && (inside(run.root, other.root) || inside(other.root, run.root)));
-      const undoable = !run.undone && changed > 0, canUndo = undoable && !later;
+      // Not "changed > 0": an undo cut off at its last step has every file back, but folders still to tidy.
+      const undoable = !run.undone && run.moved.size > 0, canUndo = undoable && !later;
       return { id: run.id, root: run.root, started: run.started, status: run.end?.status ?? 'interrupted', seconds: run.seconds,
         folders: run.end?.folders ?? [], changed, undone: Boolean(run.undone), skipped: run.undone?.skipped?.length ?? 0,
         canUndo, canContinue: canUndo && run.end?.status !== 'done', blocked: undoable && later };
     });
   }
 
+  // After a crash, a note may tell of a move that never happened, or only half did. This makes the notes true again.
+  async function settle(id) {
+    for (const [at, { last, size, mtime }] of (await read(id)).moved) {
+      const [here, there] = await Promise.all([stat(at), stat(last)]);
+      if (!here && there) await append(id, { op: 'move', from: at, to: last, size, mtime });
+      // The same file under two names: only its old name is still to be removed.
+      else if (here?.isFile() && here.nlink > 1 && here.ino === there?.ino && here.dev === there.dev) await unlink(last);
+    }
+  }
+
   async function undo(id) {
-    const run = await read(id);
     if (!(await list()).find(item => item.id === id)?.canUndo) throw Error('This run can no longer be undone.');
+    await settle(id);
+    const run = await read(id);
     const skipped = [], restored = [];
     let pending = [];
     const skip = (item, reason) => skipped.push({ path: item.at, reason });
@@ -62,15 +74,13 @@ export function runStore(directory) {
       else pending.push(item);
     }
     const move = async (item, to) => {
-      await moveExact(item.at, to);
-      const info = await lstat(to);
-      await append(id, { op: 'move', from: item.at, to, size: info.size, mtime: info.mtimeMs });
+      await noteThenMove(item.at, to, entry => append(id, entry));
       item.at = to;
     };
     const makeFolder = async path => {
       if (await stat(path)) return;
-      await mkdir(path, { recursive: true });
       await append(id, { op: 'mkdir', path });
+      await mkdir(path, { recursive: true });
     };
     while (pending.length) {
       const waiting = [];
@@ -94,7 +104,7 @@ export function runStore(directory) {
     }
     for (const [path, before] of run.existed) if (before) await makeFolder(path).catch(() => {});
     for (const [path, before] of [...run.existed].reverse())
-      if (!before && await removeEmpty(path).catch(() => false)) await append(id, { op: 'rmdir', path });
+      if (!before) await removeEmpty(path, entry => append(id, entry)).catch(() => {});
     await append(id, { op: 'undone', restored: restored.length, skipped });
     return { root: run.root, restored, skipped };
   }
@@ -108,6 +118,7 @@ export function runStore(directory) {
     },
     async resume(id) {
       if (!(await list()).find(item => item.id === id)?.canContinue) throw Error('This run can no longer be continued.');
+      await settle(id);
       const { keep, declined } = await read(id);
       return { keep, declined, write: entry => append(id, entry) };
     },
