@@ -6,7 +6,8 @@
     "node": ">=22.9"
   },
   "scripts": {
-    "start": "node run.mjs",
+    "start": "node server.mjs",
+    "terminal": "node run.mjs",
     "example": "node run.mjs --example",
     "test": "node --test"
   }

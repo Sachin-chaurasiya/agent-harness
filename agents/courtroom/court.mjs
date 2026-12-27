@@ -139,6 +139,7 @@ export async function runCase({ question, sides, situation = '', models, search,
       const result = await runAgent({ model: until(done, side.model), system: ARGUE, task, maxSteps: LIMITS.steps, tools })
         .catch(error => { stop.abort(error); throw error; });
       either.throwIfAborted();
+      feed.add({ type: 'round over', side: side.letter });
       if (result.finished) return;
       if (result.reason === 'refusal') throw Error(`The AI declined to argue for "${side.name}".`);
       feed.add({ type: 'cut short', side: side.letter, reason: result.reason });

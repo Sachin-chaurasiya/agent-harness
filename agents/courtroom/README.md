@@ -2,6 +2,10 @@
 
 **Bring a hard choice. Two agents argue opposite sides with evidence from the web, and a judge rules.** The referee between them is plain code, not AI. A quote counts only if it really is on the page it came from.
 
+![Two agents search in their own rooms. Accepted quotes slide into the middle, an invented one is struck out and sent back, and the winning side's color fills the page](../../docs/images/court.gif)
+
+<sub>The made-up case that comes with it, played with prepared replies. A real one takes about 30 seconds.</sub>
+
 ```
   your question, two answers, your situation
                  |
@@ -26,10 +30,14 @@ You need Node.js 22.9 or newer. There is nothing to install.
 
 ```bash
 cd agents/courtroom
-npm run example
+npm start
 ```
 
-This plays a made-up case, with no key and no cost. The pages and the replies are invented. The referee is real, and you can watch it throw out an invented quote:
+Open http://localhost:4174 and choose **Watch a made-up case**. It needs no key and costs nothing. The pages and the replies are invented. The referee is real, and you can watch it throw out an invented quote.
+
+Each side works in its own room. Only quotes that pass the referee reach the middle, and **See it on the page** shows each one inside the text around it.
+
+Prefer the terminal? `npm run example` plays the same case there:
 
 ```
 A  Thrown out: These words are not on the page.
@@ -46,7 +54,7 @@ Copy `.env.example` to `.env` in the main folder of this repository, and fill in
 | `ANTHROPIC_API_KEY` | The two sides and the judge. Uses Claude Sonnet 5.6 unless you set `MODEL_ID`. |
 | `EXA_API_KEY` | Searching the web with [Exa](https://exa.ai/) |
 
-Then run `npm start`. A case took about 30 seconds and cost about $0.25 when we measured it (seven cases, December 2026, list prices). The lessons use the same `.env`, so they will call Claude too.
+Then run `npm start`, or `npm run terminal` to stay in the terminal. A case took about 30 seconds and cost about $0.25 when we measured it (seven cases, December 2026, list prices). The lessons use the same `.env`, so they will call Claude too.
 
 What leaves your computer: your question, your situation and anything you add go to Anthropic. Parts of them can end up in searches sent to Exa, which [says](https://exa.ai/privacy-policy) it may use searches to improve and train its models. Leave out names and secrets.
 
@@ -61,9 +69,9 @@ What leaves your computer: your question, your situation and anything you add go
 | **Permission** | None needed. The agents can search and hand in text. They can't touch files or send anything else. |
 | **Memory** | None. Every case starts from nothing. |
 | **Limits** | Round 1: 3 searches and 3 points a side. Round 2: 2 and 2. Code does the counting. Each side also has a budget of 200,000 tokens. |
-| **Recovery** | One retry when the model fails. If a side still fails, there is no ruling, because a case with one side isn't fair. Ctrl+C stops a case. |
-| **Showing work** | Every search, accepted point, thrown-out quote and answer is printed as it happens |
-| **Testing** | 22 tests that run in under a second with no key |
+| **Recovery** | One retry when the model fails. If a side still fails, there is no ruling, because a case with one side isn't fair. You can stop a case at any time. |
+| **Showing work** | Every search, accepted point, thrown-out quote and answer appears as it happens, in the page or the terminal. Reloading the page brings back the whole case. |
+| **Testing** | 28 tests that run in about a second with no key |
 
 **Known weak spots**
 
@@ -88,9 +96,13 @@ What leaves your computer: your question, your situation and anything you add go
 | [court.mjs](court.mjs) | The rounds, the tools, and who gets to see what |
 | [exa.mjs](exa.mjs) | Web search as one function |
 | [example.mjs](example.mjs) | The made-up case |
+| [server.mjs](server.mjs) | Connects the court to the page, and keeps other websites out |
+| [public/](public/) | The two rooms |
 | [run.mjs](run.mjs) | What you see in the terminal |
 
 Lessons used here: [the loop](../../concepts/01-agent-loop/), [what the model sees](../../concepts/04-what-it-sees/), [limits](../../concepts/06-limits/), [showing the work](../../concepts/08-showing-work/) and [testing](../../concepts/09-testing/).
+
+The page uses the [Archivo](https://github.com/Omnibus-Type/Archivo) font, included under its own [open license](public/archivo-license.txt).
 
 **Try breaking it:** in `example.mjs`, find side A's point that starts with "One broken part". Change one word in its quote, run `npm run example` again, and watch the referee throw it out.
 
