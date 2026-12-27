@@ -65,10 +65,14 @@ It sorts a messy folder while you watch, asks before it puts a file with secrets
 
 Bring a hard choice. Two agents argue opposite sides with evidence from the web, and a judge rules. The referee is plain code: a quote counts only if it really is on the page. It is built on the loop from lesson 1, with nothing to install.
 
-Watch a made-up case, no key needed:
+[![Two agents search in their own rooms. Accepted quotes slide into the middle, an invented one is struck out and sent back, and the winning side's color fills the page](docs/images/court.gif)](agents/courtroom/)
+
+<sub>A made-up case with prepared replies. A real one takes about 30 seconds.</sub>
+
+Watch it yourself, no key needed. Run this and open http://localhost:4174:
 
 ```bash
-npm --prefix agents/courtroom run example
+npm --prefix agents/courtroom start
 ```
 
 Every agent here comes with two things most examples leave out: a **harness card**, which sums up its loop, tools, permissions, memory and limits on one page, and **what broke**, the mistakes made while building it and what they taught.
