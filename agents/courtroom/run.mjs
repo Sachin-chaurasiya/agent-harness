@@ -1,6 +1,6 @@
 import { createInterface } from 'node:readline/promises';
 import { parseArgs, stripVTControlCharacters, styleText } from 'node:util';
-import { createFeed } from '../../concepts/08-showing-work/feed.mjs';
+import { count, createFeed } from '../../concepts/08-showing-work/feed.mjs';
 import { claude } from '../../concepts/model.mjs';
 import { runCase } from './court.mjs';
 import { exa } from './exa.mjs';
@@ -43,7 +43,7 @@ const show = {
   round: ({ round }) => say(`\nRound ${round}`, 'bold'),
   search: ({ side, query, status, pages, reason }) => {
     if (status === 'started') say(`${side}  Looking for: ${clean(query)}`, 'dim');
-    if (status === 'done') say(`${side}  Found ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}`, 'dim');
+    if (status === 'done') say(`${side}  Found ${pages} ${pages === 1 ? 'page' : 'pages'}`, 'dim');
     if (status === 'failed') say(`${side}  ${clean(reason)}`, 'yellow');
   },
   accepted: ({ id, claim, quote, url }) => { say(`${id} ${clean(claim)}`, 'green'); say(`   "${clean(quote)}"\n   ${clean(url)}`); },
@@ -82,7 +82,7 @@ async function openCase() {
   const missing = Object.entries({ ANTHROPIC_API_KEY, EXA_API_KEY }).find(([, value]) => !value)?.[0];
   if (missing) { say(`${missing} is missing from .env in the main folder. To see a made-up case instead: npm run example`, 'yellow'); return { outcome: 'failed' }; }
 
-  say('What you write goes to Anthropic, and parts of it can end up in web searches sent to Exa,\nwhich may use searches to improve its products. Leave out names and secrets.\n', 'yellow');
+  say('What you write goes to Anthropic, and parts of it can end up in web searches sent to Exa,\nwhich may use searches to train its models. Leave out names and secrets.\n', 'yellow');
   const answerTo = async (value, label) => value ?? (person && !stop.signal.aborted ? ask(label) : '');
   const question = await answerTo(given.question, 'What do you need to decide? ');
   sides = [await answerTo(given.a, 'One answer  (Enter for "Yes"): ') || 'Yes', await answerTo(given.b, 'The other   (Enter for "No"):  ') || 'No'];
@@ -91,16 +91,14 @@ async function openCase() {
   if (!question) { say('A case needs a question.', 'yellow'); return { outcome: 'failed' }; }
 
   const started = Date.now();
-  let searches = 0;
-  const search = exa({ key: EXA_API_KEY });
   const result = await runCase({
     question, sides, situation, feed, signal: stop.signal,
     models: { A: claude, B: claude, judge: claude },
-    search: (...args) => { searches++; return search(...args); },
+    search: exa({ key: EXA_API_KEY }),
     askPerson: async () => given.fact ?? (person ? ask(`\nAnything they should know? Press Enter to go on, or it goes on by itself in ${WAIT_SECONDS} seconds.\n> `, { seconds: WAIT_SECONDS }) : ''),
   });
   const { usage } = feed.events.at(-1);
-  say(`${Math.round((Date.now() - started) / 1000)} seconds, ${searches} searches, ${usage.input} tokens read and ${usage.output} written by the AI.`, 'dim');
+  say(`${Math.round((Date.now() - started) / 1000)} seconds, ${count(feed.events, 'started')} searches, ${usage.input} tokens read and ${usage.output} written by the AI.`, 'dim');
   return result;
 }
 

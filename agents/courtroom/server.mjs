@@ -23,9 +23,9 @@ async function readBody(req) {
   return JSON.parse(body || '{}');
 }
 
-export async function startServer({ port = 4174, keys = process.env, model = claude, search, waitSeconds = 30, pause = 1800 } = {}) {
+export async function startServer({ port, keys = process.env, waitSeconds = 30, pause = 1800 }) {
   const missing = ['ANTHROPIC_API_KEY', 'EXA_API_KEY'].filter(name => !keys[name]);
-  const setup = { missing, example: { question: example.question, sides: example.sides, situation: example.situation, fact: example.fact } };
+  const setup = { missing, example: { question: example.question, sides: example.sides, situation: example.situation } };
   // The case belongs to the app, not to a page: a reload replays it and carries on.
   let current = null;
   const viewers = new Set();
@@ -55,7 +55,7 @@ export async function startServer({ port = 4174, keys = process.env, model = cla
       if (!asked) throw Error('A case needs a question.');
       const sides = [line(a, 80, 'An answer') || 'Yes', line(b, 80, 'An answer') || 'No'];
       if (sides[0].toLowerCase() === sides[1].toLowerCase()) throw Error('The two answers are the same. A case needs two different ones.');
-      open({ question: asked, sides, situation: line(situation, 1000, 'Your situation'), models: { A: model, B: model, judge: model }, search: search ?? exa({ key: keys.EXA_API_KEY }) });
+      open({ question: asked, sides, situation: line(situation, 1000, 'Your situation'), models: { A: claude, B: claude, judge: claude }, search: exa({ key: keys.EXA_API_KEY }) });
     },
     wait: () => current?.asking?.wait(),
     fact({ fact }) {

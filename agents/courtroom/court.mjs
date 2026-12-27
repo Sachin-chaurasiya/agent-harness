@@ -57,7 +57,7 @@ function sideTools(side, other, round, { search, feed, signal, stop, fact }) {
         feed.add({ type: 'search', side: side.letter, query, status: 'started' });
         try {
           const found = await search({ query: String(query), objective }, signal);
-          feed.add({ type: 'search', side: side.letter, query, status: 'done', pages: found.map(({ url, title }) => ({ url, title })) });
+          feed.add({ type: 'search', side: side.letter, query, status: 'done', pages: found.length });
           return { searches_left: left.searches, pages: found.map(page => {
             const number = side.pages.push(page);
             return { page: number, url: page.url, title: page.title, published: page.published, passages: page.passages };
@@ -85,7 +85,7 @@ function sideTools(side, other, round, { search, feed, signal, stop, fact }) {
           feed.add({ type: 'accepted', side: side.letter, ...point });
           return { accepted: point.id, points_left: left.points };
         } catch (error) {
-          feed.add({ type: 'thrown out', side: side.letter, claim, quote, url: page?.url, reason: error.message });
+          feed.add({ type: 'thrown out', side: side.letter, claim, quote, reason: error.message });
           throw error;
         }
       },

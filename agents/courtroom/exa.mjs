@@ -11,7 +11,7 @@ export const exa = ({ key, fetch = globalThis.fetch }) => async ({ query, object
     headers: { 'content-type': 'application/json', 'x-api-key': key },
     // Short passages for the model to read, and the full text for the referee to check quotes against.
     body: JSON.stringify({ query, objective, type: 'auto', numResults: 5, contents: { highlights: { maxCharacters: 1500 }, text: { maxCharacters: 200_000 } } }),
-    signal: AbortSignal.any([AbortSignal.timeout(20_000), ...(signal ? [signal] : [])]),
+    signal: AbortSignal.any([AbortSignal.timeout(20_000), signal]),
   });
   // Trying again won't fix a key or an empty account, so these end the case.
   if (PROBLEMS[response.status]) throw Object.assign(Error(PROBLEMS[response.status]), { endsCase: true });

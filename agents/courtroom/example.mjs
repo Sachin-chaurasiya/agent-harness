@@ -27,6 +27,18 @@ const search = query => ['search', { query, objective: 'First-hand accounts from
 const point = (page, claim, quote) => ['hand_in_point', { claim, page, quote }];
 const [faster, failures, regrets, tests, before] = Object.keys(PAGES);
 
+const ruling = [['rule', {
+  winner: 'B',
+  summary: 'Keep one app and fix the slow tests first. They are the reason your releases are slow, and fixing them needs no skills your team is missing.',
+  reasons: [
+    { point: 'B2', why: 'It is the same problem you have, solved in two weeks without a split.' },
+    { point: 'B3', why: 'You added that nobody has run servers, which is what a split asks of you.' },
+    { point: 'A1', why: 'The gain is real, but the page also says it took a quarter of work and one full-time person.' },
+  ],
+  would_change_it: 'If releases stay slow once the tests are fast, moving out one service is worth a try.',
+  still_unclear: 'Each of these is one team telling its own story, and none of them had exactly five people.',
+}]];
+
 const replies = {
   A: [
     [search(faster), search(failures)],
@@ -59,32 +71,8 @@ const replies = {
     ],
     'Fix the tests first, and keep one app.',
   ],
-  judge: [[['rule', {
-    winner: 'B',
-    summary: 'Keep one app and fix the slow tests first. They are the reason your releases are slow, and fixing them needs no skills your team is missing.',
-    reasons: [
-      { point: 'B2', why: 'It is the same problem you have, solved in two weeks without a split.' },
-      { point: 'B3', why: 'You added that nobody has run servers, which is what a split asks of you.' },
-      { point: 'A1', why: 'The gain is real, but the page also says it took a quarter of work and one full-time person.' },
-    ],
-    would_change_it: 'If releases stay slow once the tests are fast, moving out one service is worth a try.',
-    still_unclear: 'Each of these is one team telling its own story, and none of them had exactly five people.',
-  }]]],
+  judge: [ruling, ruling], // it reads the evidence twice
 };
-
-// The judge reads the evidence twice, at the same time. Each reading gets the same prepared replies.
-export function bothReadings(script) {
-  const readings = {};
-  const model = request => {
-    const task = request.messages[0].content;
-    const first = task.indexOf('Side A argues') < task.indexOf('Side B argues') ? 'A' : 'B';
-    readings[first] ??= scripted(Array.isArray(script) ? script : script[first]);
-    model.requests.push(structuredClone(request));
-    return readings[first](request);
-  };
-  model.requests = [];
-  return model;
-}
 
 export const example = {
   question: 'Should we split our app into microservices?',
@@ -94,7 +82,7 @@ export const example = {
   search: async ({ query }) => PAGES[query] ?? [],
   // The pause only makes it possible to follow along.
   models: (pause = 0) => Object.fromEntries(Object.entries(replies).map(([who, script]) => {
-    const model = who === 'judge' ? bothReadings(script) : scripted(script);
+    const model = scripted(script);
     return [who, async request => { await delay(pause); return model(request); }];
   })),
 };

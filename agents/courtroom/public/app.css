@@ -9,7 +9,6 @@
   --wall: light-dark(#fff, #14232c); --ink: light-dark(#10212b, #edf3f5); --soft: light-dark(#4a5b64, #a9bac2);
   --card-a: light-dark(#e6f2f3, #16414b); --card-b: light-dark(#fef3dc, #4a3a16);
   --bar: light-dark(#10212b, #060d11);
-  --mark: light-dark(#ffe45c, #ffe45c);
   --alert: light-dark(#a92417, #ffb3a8);
   --side: clamp(1rem, 2.5vw, 2rem);
 }
@@ -65,7 +64,7 @@ ul { list-style: none; padding: 0; }
 .card.refused { background: var(--wall); outline: 2px dashed var(--alert); }
 .card.refused blockquote { text-decoration: line-through 2px var(--alert); }
 .card.refused strong { display: block; color: var(--alert); padding: .4rem 0; }
-mark { background: var(--mark); color: #17222c; padding: .1em .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+mark { background: #ffe45c; color: #17222c; padding: .1em .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
 #ask { position: sticky; bottom: 0; z-index: 2; background: var(--bar); color: #fff; padding: .9rem var(--side); display: grid; grid-template-columns: auto 1fr auto auto; gap: 0 1.1rem; align-items: center; }
 #ask label { grid-area: 1 / 1; font-weight: 750; font-size: 1.1rem; align-self: end; }
@@ -84,14 +83,13 @@ mark { background: var(--mark); color: #17222c; padding: .1em .12em; box-decorat
 #start .wall > p { text-align: left; padding: 0; text-wrap: pretty; }
 #situation { width: 100%; padding: .7rem .8rem; border: 2px solid var(--ink); background: none; resize: vertical; }
 #start :read-only:not(button) { border-color: transparent; resize: none; }
-#refused { color: var(--alert) !important; font-weight: 650; }
+#refused { color: var(--alert); font-weight: 650; }
 #refused:empty, #late:empty { display: none; }
 #leaves { margin-top: auto; }
 
 #ruling { min-height: 100dvh; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); background: var(--wall); }
-#ruling.A { background: var(--a); color: var(--on-a); }
+#ruling.A { background: var(--a); color: var(--on-a); grid-template-columns: minmax(0, 1fr) 2.75rem; }
 #ruling.B { background: var(--b); color: var(--on-b); }
-#ruling.A { grid-template-columns: minmax(0, 1fr) 2.75rem; }
 #ruling.arriving { position: fixed; inset: 0; z-index: 4; overflow: hidden; }
 #ruling.none { grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; }
 .strip { writing-mode: vertical-rl; display: flex; align-items: center; padding: 2rem 0; font-weight: 650; max-height: 100dvh; overflow: hidden; }
@@ -106,7 +104,7 @@ mark { background: var(--mark); color: #17222c; padding: .1em .12em; box-decorat
 .verdict dt { font-weight: 800; }
 .verdict dd { margin: 0; }
 .verdict .why { grid-column: 2; display: grid; gap: .8rem; align-content: start; }
-.verdict .card, .none .verdict .card { width: 100%; }
+.verdict .card { width: 100%; }
 #ruling:not(.none) .card { background: #fff; color: #10212b; --soft: #4a5b64; }
 #ruling.B .card.b { border-color: var(--on-b); }
 #ruling.A .card.a { border-color: #6fb6c0; }

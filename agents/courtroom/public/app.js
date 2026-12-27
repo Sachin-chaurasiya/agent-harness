@@ -70,8 +70,13 @@ async function sendBack(side, { claim, quote, reason }) {
   slip.remove();
 }
 
-function closeQuestion() {
+function stopClock() {
   clearInterval(ticking);
+  ticking = null;
+}
+
+function closeQuestion() {
+  stopClock();
   $('#ask').hidden = true;
 }
 
@@ -100,7 +105,7 @@ const happen = {
   search({ side, query, status, pages, reason }) {
     if (status === 'started') { doing(side, 'Searching the web'); return; }
     if (status === 'done') doing(side, 'Reading what it found');
-    addTo(side, 'searches', el('li', {}, query, el('small', {}, status === 'failed' ? reason : `${pages.length} ${pages.length === 1 ? 'page' : 'pages'} found`)));
+    addTo(side, 'searches', el('li', {}, query, el('small', {}, status === 'failed' ? reason : `${pages} ${pages === 1 ? 'page' : 'pages'} found`)));
   },
   accepted(point) {
     state.points.set(point.id, point);
@@ -118,12 +123,11 @@ const happen = {
     addTo(side, 'answers', el('li', {}, el('small', {}, to === 'fact' ? 'On what you added' : `On ${to}: ${state.points.get(to)?.claim}`), answer));
   },
   'cut short': ({ side }) => addTo(side, 'searches', el('li', {}, 'It reached its limit and had to stop here.')),
-  'round over': ({ side }) => doing(side, 'Has made its case'),
+  'round over': ({ side }) => doing(side, 'Finished'),
   asking({ until, prepared }) {
     $('#status').textContent = 'Round 1 of 2 is over';
     both('Waiting for you');
     const tick = () => { $('#clock').textContent = `Goes on by itself in ${Math.max(0, Math.ceil((until - Date.now()) / 1000))} seconds`; };
-    clearInterval(ticking);
     ticking = setInterval(tick, 500);
     tick();
     $('#ask label').textContent = prepared ? 'In this example, the person adds:' : 'Anything they should know?';
@@ -136,13 +140,13 @@ const happen = {
     if (live && !prepared) $('#fact').focus({ preventScroll: true });
   },
   'clock stopped'() {
-    clearInterval(ticking);
+    stopClock();
     $('#clock').textContent = 'Take your time. The case waits for you.';
   },
   fact({ fact }) { state.fact = fact; },
   judging() {
     $('#status').textContent = 'The judge is reading the evidence, twice';
-    both('Has made its case');
+    both('Finished');
     tell('Both sides are done. The judge is reading the evidence.');
   },
   ended(event) {
@@ -150,12 +154,23 @@ const happen = {
     $('#status').textContent = '';
     $('#stop').hidden = true;
     $('#back').hidden = false;
-    both('Has made its case');
+    both('Finished');
     showRuling(event);
   },
 };
 
 // ---- The ruling
+
+const detail = (term, words) => el('div', {}, el('dt', {}, term), el('dd', {}, words));
+
+function details({ readings = [], would_change_it, still_unclear, silent }) {
+  const rows = readings.map(({ first, winner, summary }) =>
+    detail(`Reading “${nameOf(first)}” first, it ${winner === 'unclear' ? 'found it unclear' : `ruled for “${nameOf(winner)}”`}`, summary));
+  if (would_change_it) rows.push(detail('What would change this', would_change_it));
+  rows.push(detail('Still unclear', still_unclear));
+  if (silent.length) rows.push(detail('Left unanswered', `${silent.map(side => `“${nameOf(side)}”`).join(' and ')} did not answer what you added.`));
+  return rows;
+}
 
 const NO_RULING = {
   'no evidence': ['Not enough evidence', 'Neither side brought a quote that passed the referee.'],
@@ -179,8 +194,7 @@ function showRuling({ outcome, ruling, reason }) {
     el('p', { className: 'asked' }, state.question, state.fact && ` You added: ${state.fact}`),
     heading,
     el('div', { className: 'say' }, el('p', {}, summary),
-      ruling && el('dl', {}, ...(ruling.readings ?? []).map(({ first, winner: said, summary: words }) => el('div', {}, el('dt', {}, `Reading “${nameOf(first)}” first, it ${said === 'unclear' ? 'found it unclear' : `ruled for “${nameOf(said)}”`}`), el('dd', {}, words))), ruling.would_change_it && el('div', {}, el('dt', {}, 'What would change this'), el('dd', {}, ruling.would_change_it)), el('div', {}, el('dt', {}, 'Still unclear'), el('dd', {}, ruling.still_unclear)),
-        ruling.silent.length > 0 && el('div', {}, el('dt', {}, 'Left unanswered'), el('dd', {}, `${ruling.silent.map(side => `“${nameOf(side)}”`).join(' and ')} did not answer what you added.`))),
+      ruling && el('dl', {}, ...details(ruling)),
       el('div', { className: 'next' }, again, whole),
       ruling && el('p', { className: 'fine' }, 'The referee proves that each quote is on its page. It can’t prove that the page is right.')),
     ruling?.reasons.length > 0 && el('ul', { className: 'why', ariaLabel: 'What it rests on' }, ...ruling.reasons.map(({ point, why }) => card(point[0], why, state.points.get(point))))), strip('B')].filter(Boolean));
@@ -230,7 +244,7 @@ start.addEventListener('submit', busy(start, () => post('open', Object.fromEntri
 $('#example').addEventListener('click', busy(start, () => post('example')));
 ask.addEventListener('submit', busy(ask, () => post('fact', { fact: $('#fact').value })));
 $('#skip').addEventListener('click', busy(ask, () => post('fact', { fact: '' })));
-$('#fact').addEventListener('input', () => { if (!$('#clock').textContent.startsWith('Take')) { happen['clock stopped'](); post('wait').catch(() => {}); } });
+$('#fact').addEventListener('input', () => { if (ticking) { happen['clock stopped'](); post('wait').catch(() => {}); } });
 $('#stop').addEventListener('click', () => { $('#stop').disabled = true; post('stop').catch(() => { $('#stop').disabled = false; }); });
 $('#back').addEventListener('click', () => { view('ruling'); $('#ruling h1').focus(); });
 // Enter opens the case instead of adding a line to an answer.
