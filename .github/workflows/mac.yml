@@ -1,8 +1,8 @@
 name: Mac
-# Apart from the other tests, because GitHub sometimes has no Mac free and then marks a run as failed.
+# Apart from the other tests, because GitHub often has no Mac free and then marks a run as failed. So it
+# runs once a week and not with every push, where it would put a red mark on a good commit. To run it
+# sooner, choose "Run workflow" on the Actions page.
 on:
-  push:
-    paths: ['agents/file-organizer/**', 'concepts/**', '.github/workflows/mac.yml']
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
