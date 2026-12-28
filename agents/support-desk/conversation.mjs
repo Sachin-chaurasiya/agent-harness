@@ -133,7 +133,13 @@ function createSafeTools({ shop, staff, customer, notes, feed }) {
   };
 
   const tools = createTools({ shop, staff, customer, saveNote });
-  const checkedTools = withShopHooks(tools, { shop, staff, customer, saveFact: notes.saveFact });
+  const checkedTools = withShopHooks(tools, {
+    shop,
+    staff,
+    customer,
+    saveFact: notes.saveFact,
+    onCheck: event => feed.add({ type: 'check', ...event }),
+  });
 
   // Outside the hooks, so that the screen also shows what was refused, and why.
   const toolFeed = {

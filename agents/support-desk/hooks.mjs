@@ -27,15 +27,26 @@ const LATEST_SCANS = 3;
  * @param {object} options.staff
  * @param {string} options.customer Who is signed in.
  * @param {Function} options.saveFact Keeps a fact for the rest of the conversation: (name, value).
+ * @param {Function} [options.onCheck] Hears how each check before a tool turned out, so that the web
+ *   page can show it: { check, passed }.
  * @param {Function} [options.onBroken] Gets the error of a hook that broke.
  */
-export function withShopHooks(tools, { shop, staff, customer, saveFact, onBroken }) {
+export function withShopHooks(
+  tools,
+  { shop, staff, customer, saveFact, onCheck = () => {}, onBroken },
+) {
+  const reported = (check, hook) => async call => {
+    const refusal = await hook(call);
+    onCheck({ check, passed: refusal === undefined });
+    return refusal;
+  };
+
   return withHooks(tools, {
     before: [
-      onlyKnownTools(tools),
-      onlyOwnOrders(tools, shop, customer),
-      onlyByTheRules(shop),
-      askStaff(shop, staff, customer),
+      reported('known', onlyKnownTools(tools)),
+      reported('own', onlyOwnOrders(tools, shop, customer)),
+      reported('rules', onlyByTheRules(shop)),
+      reported('small', askStaff(shop, staff, customer)),
     ],
     after: [hidePrivate(shop), shortenTracking, saveOrder(saveFact)],
     onBroken,

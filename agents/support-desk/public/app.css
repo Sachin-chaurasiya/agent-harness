@@ -1,0 +1,599 @@
+/* The page of the support desk. Evening in a lamp shop: what the AI can see lies in the light, and
+   everything else is dark. */
+
+@font-face {
+  font-family: Archivo;
+  src: url(/archivo.woff2) format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --evening: #26306b;
+  --night: #1a2150;
+  --moonlight: #cdd4ff;
+  --light: #ffdf8a;
+  --soft-light: #fff1c9;
+  --coral: #ff8d7c;
+  --ink-on-coral: #2b0d08;
+  --cable: #8f9ae0;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* Otherwise the display rules below would win over the attribute. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 clamp(14px, 3.5vw, 44px) 26px;
+  color: #fff;
+  font:
+    500 16px/1.45 Archivo,
+    sans-serif;
+}
+
+html {
+  background: var(--evening);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(30px, 4.4vw, 50px);
+  font-stretch: 110%;
+}
+
+h2 {
+  font-size: 20px;
+  font-stretch: 106%;
+}
+
+h3 {
+  font-size: 22px;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  border: 0;
+  border-radius: 12px;
+}
+
+button {
+  padding: 11px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--night);
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--night);
+}
+
+/* A heading gets the focus only so that screen readers start there. */
+h2:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+/* For screen readers only. */
+.unseen-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- The four lamps */
+
+#checks {
+  position: relative;
+}
+
+#lamps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(4px, 1.6vw, 22px);
+}
+
+#lamps li {
+  text-align: center;
+  /* The cable the lamp hangs from. */
+  padding-top: 40px;
+  background: linear-gradient(var(--cable), var(--cable)) top / 3px 41px no-repeat;
+}
+
+#lamps svg {
+  /* The bulb hangs in front of its own light. */
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(96px, 100%);
+  margin: auto;
+  fill: #59639f;
+  transition: fill 0.2s;
+}
+
+#lamps circle {
+  fill: var(--night);
+}
+
+.cone {
+  position: relative;
+  /* Reaches up under the shade, so there is no gap between the lamp and its light. */
+  margin-top: -12px;
+  padding: 20px 4px 40px;
+  min-height: 112px;
+  isolation: isolate;
+}
+
+.cone::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(var(--light) 62%, transparent);
+  clip-path: polygon(calc(50% - 45px) 0, calc(50% + 45px) 0, 100% 52%, 100% 100%, 0 100%, 0 52%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.cone b {
+  display: block;
+  font-size: clamp(12.5px, 1.5vw, 17px);
+  line-height: 1.2;
+}
+
+#lamps .yes svg {
+  fill: var(--light);
+}
+
+#lamps .yes circle {
+  fill: #fff;
+}
+
+.yes .cone {
+  color: var(--night);
+}
+
+.yes .cone::before {
+  opacity: 1;
+}
+
+#lamps .no svg {
+  fill: var(--coral);
+}
+
+.no .answer {
+  color: var(--coral);
+  font-weight: 800;
+}
+
+/* The request on its way. It lies in front of the light. */
+#slip {
+  position: absolute;
+  left: 0;
+  /* At the lower edge of the light, clear of the answers. */
+  top: 154px;
+  padding: 9px 15px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--night);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: translate 0.38s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+#reason {
+  /* Keeps its place when empty, so the desk below never jumps. */
+  min-height: 62px;
+  padding: 14px 0 6px;
+  color: var(--moonlight);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---- The desk */
+
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+#light {
+  background: var(--light);
+  color: var(--night);
+  border-radius: 40px;
+  padding: clamp(20px, 3vw, 32px);
+  min-width: 0;
+}
+
+#start {
+  display: grid;
+  gap: 28px 60px;
+}
+
+#start > div {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+#ideas {
+  background: var(--soft-light);
+  border-radius: 20px;
+  padding: 20px 24px;
+}
+
+#ideas li {
+  padding: 8px 0;
+}
+
+#ideas li + li {
+  border-top: 2px solid var(--light);
+}
+
+#start p {
+  max-width: 60ch;
+  font-size: 18px;
+}
+
+#start #privacy,
+#start #no-key {
+  font-size: 15px;
+}
+
+#own,
+#leave {
+  background: var(--soft-light);
+  color: var(--night);
+}
+
+#desk {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+#desk header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+#leave {
+  padding: 7px 13px;
+  white-space: nowrap;
+}
+
+#known {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#known li {
+  background: var(--soft-light);
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+#chat {
+  flex: 1;
+  min-height: 200px;
+  max-height: 62dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+#chat p {
+  max-width: min(88%, 520px);
+  padding: 10px 15px;
+  border-radius: 15px;
+  overflow-wrap: anywhere;
+  /* Keeps the line breaks people type. */
+  white-space: pre-line;
+  transition: opacity 0.5s;
+}
+
+#chat .customer {
+  background: #fff;
+}
+
+#chat .agent {
+  align-self: flex-end;
+  background: var(--evening);
+  color: #fff;
+}
+
+/* Written by code, not by the AI. */
+#chat .shop {
+  align-self: flex-end;
+  background: var(--soft-light);
+}
+
+#chat .step {
+  padding: 0 4px;
+  font-size: 14.5px;
+}
+
+#chat .step ul {
+  margin-top: 6px;
+}
+
+#chat .unseen {
+  opacity: 0.55;
+}
+
+/* Three dots while the AI is at work. */
+#chat.working::after {
+  content: '…';
+  align-self: flex-end;
+  padding: 0 16px;
+  font-size: 30px;
+  line-height: 0.7;
+}
+
+#faded {
+  font-size: 14.5px;
+}
+
+#write {
+  display: flex;
+  gap: 8px;
+}
+
+#write textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 15px;
+  background: #fff;
+  color: var(--night);
+  resize: none;
+  /* Grows with the text where browsers can do that. Elsewhere it scrolls. */
+  field-sizing: content;
+  max-height: 130px;
+}
+
+::placeholder {
+  color: #5b6088;
+  opacity: 1;
+}
+
+.error:empty {
+  display: none;
+}
+
+#write-error {
+  color: #8f1d0c;
+  font-weight: 700;
+}
+
+/* ---- The dark side of the room: the colleague, the records, and what stays hidden */
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+aside h2 {
+  margin-bottom: 8px;
+}
+
+#staff {
+  color: var(--moonlight);
+}
+
+#staff.busy {
+  background: var(--coral);
+  color: var(--ink-on-coral);
+  border-radius: 22px;
+  padding: 20px 22px;
+}
+
+#requests {
+  display: grid;
+  gap: 18px;
+}
+
+#requests form {
+  display: grid;
+  gap: 10px;
+}
+
+#requests input {
+  padding: 10px 13px;
+  background: #fff;
+  color: var(--ink-on-coral);
+}
+
+#requests button {
+  background: var(--ink-on-coral);
+}
+
+#requests .second {
+  background: #ffcfc6;
+  color: var(--ink-on-coral);
+}
+
+#receipts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 9px 15px;
+  background: #fff;
+  color: var(--night);
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+#receipts b {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+#handovers li {
+  padding-left: 13px;
+  border-left: 3px solid var(--coral);
+  color: var(--moonlight);
+  overflow-wrap: anywhere;
+}
+
+#handovers li + li {
+  margin-top: 10px;
+}
+
+#given summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#given pre {
+  margin-top: 8px;
+  padding: 13px 15px;
+  max-height: 300px;
+  overflow: auto;
+  background: var(--light);
+  color: var(--night);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#dark {
+  border: 2px dashed #6b78cf;
+  border-radius: 18px;
+  padding: 16px 18px;
+  color: var(--moonlight);
+}
+
+#dark li + li {
+  margin-top: 5px;
+}
+
+#offline {
+  position: fixed;
+  z-index: 2;
+  inset: auto 14px 14px;
+  margin: auto;
+  width: fit-content;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--coral);
+  color: var(--ink-on-coral);
+  font-weight: 700;
+}
+
+/* ---- Room for two columns */
+
+@media (min-width: 900px) {
+  /* Before a chat there is nothing to show on the dark side. */
+  .open main {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+
+  #start {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  /* The chat scrolls by itself, so the lamps stay in view. */
+  .open {
+    height: 100dvh;
+    min-height: 700px;
+  }
+
+  .open main,
+  .open #light {
+    min-height: 0;
+  }
+
+  .open #chat {
+    max-height: none;
+    min-height: 0;
+  }
+
+  .open aside {
+    overflow-y: auto;
+  }
+}
+
+body:not(.open) aside {
+  display: none;
+}
+
+/* ---- Movement, only for those who want it */
+
+@media (prefers-reduced-motion: no-preference) {
+  #chat p,
+  #receipts .new {
+    animation: arrive 0.3s ease-out;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

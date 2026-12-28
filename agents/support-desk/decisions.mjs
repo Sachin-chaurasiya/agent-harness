@@ -19,22 +19,20 @@ export function decideRefund(shop, staff, itemId, { isApproved, reason = '' }) {
   const request = staff.openRequest(itemId);
 
   if (!isApproved) {
-    request.status = 'declined';
-    request.answer = reason;
+    staff.close(request, 'declined', reason);
     return `A colleague has looked at your refund for the ${nameOf(request)}. We cannot pay it back. ${reason}`.trim();
   }
 
   // The rules once more. Days may have passed since the request, and things may have changed.
   const problem = whyNoRefund(shop.order(request.order), itemId, shop.today);
   if (problem) {
-    request.status = 'not possible';
-    request.answer = problem;
+    staff.close(request, 'not possible', problem);
     return `We could not refund your ${nameOf(request)}. ${problem}`;
   }
 
   // If the bank refuses, this line throws, and the request stays open for another try.
   shop.refund(request.order, itemId, request.reason);
-  request.status = 'paid';
+  staff.close(request, 'paid');
   return `Good news: a colleague has approved your refund. ${dollars(request.price)} for the ${nameOf(request)} is on its way.`;
 }
 

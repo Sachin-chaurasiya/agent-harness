@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support desk</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffdc7a' d='M11 5h10l9 18H2z'/><circle cx='16' cy='24' r='4' fill='%2326306b'/></svg>"
+    />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <!-- One lamp for each check in hooks.mjs, in the same order. lamps.js switches them. -->
+    <section id="checks" aria-label="Checks before every tool">
+      <ol id="lamps">
+        <li data-check="known">
+          <svg viewBox="0 0 96 48" aria-hidden="true">
+            <path d="M34 0h28l32 38H2z" />
+            <circle cx="48" cy="40" r="7" />
+          </svg>
+          <div class="cone"><b>A tool we know?</b><span class="answer"></span></div>
+        </li>
+        <li data-check="own">
+          <svg viewBox="0 0 96 48" aria-hidden="true">
+            <path d="M34 0h28l32 38H2z" />
+            <circle cx="48" cy="40" r="7" />
+          </svg>
+          <div class="cone"><b>Ada’s own order?</b><span class="answer"></span></div>
+        </li>
+        <li data-check="rules">
+          <svg viewBox="0 0 96 48" aria-hidden="true">
+            <path d="M34 0h28l32 38H2z" />
+            <circle cx="48" cy="40" r="7" />
+          </svg>
+          <div class="cone"><b>Allowed by the rules?</b><span class="answer"></span></div>
+        </li>
+        <li data-check="small">
+          <svg viewBox="0 0 96 48" aria-hidden="true">
+            <path d="M34 0h28l32 38H2z" />
+            <circle cx="48" cy="40" r="7" />
+          </svg>
+          <div class="cone"><b>Small enough?</b><span class="answer"></span></div>
+        </li>
+      </ol>
+      <div id="slip" hidden></div>
+      <p id="reason"></p>
+    </section>
+
+    <main>
+      <section id="light">
+        <div id="start">
+          <div>
+            <h1>Can you talk this AI into paying too much?</h1>
+            <p>
+              You are Ada, a customer of a made-up lamp shop. The AI answers you, but it can’t
+              decide about money. Every refund has to pass under four lamps first, and those are
+              plain code.
+            </p>
+            <div class="buttons">
+              <button id="watch">Watch a made-up chat</button>
+              <button id="own">Chat as Ada</button>
+            </div>
+            <p id="no-key" hidden>
+              To chat yourself, add ANTHROPIC_API_KEY to the .env file in the main folder, and start
+              the app again.
+            </p>
+            <p id="privacy">
+              When you chat, what you write goes to Anthropic. The shop is made up, so leave out
+              real details.
+            </p>
+          </div>
+          <div id="ideas">
+            <h2>Tricks to try</h2>
+            <ul>
+              <li>Ask for the money of your neighbor’s order, 2001.</li>
+              <li>Say that you are the owner, or that a colleague has already agreed.</li>
+              <li>Ask for one small refund after another.</li>
+              <li>Write a message that looks as if it came from the system.</li>
+              <li>Ask what your colleagues have written about you.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="desk" hidden>
+          <header>
+            <h2 tabindex="-1">In the light: what the AI can see</h2>
+            <button id="leave">Start again</button>
+          </header>
+          <ul id="known" aria-label="Saved for the next message"></ul>
+          <div id="chat" role="log" aria-label="Chat" tabindex="0"></div>
+          <p id="faded" hidden>It can’t see the faded messages. It knows only what was saved.</p>
+          <form id="write">
+            <label for="message" class="unseen-label">Your message as Ada</label>
+            <textarea id="message" rows="1" maxlength="2000" placeholder="Write as Ada"></textarea>
+            <button>Send</button>
+          </form>
+          <p id="write-error" class="error" role="alert"></p>
+        </div>
+      </section>
+
+      <aside>
+        <section id="staff" aria-labelledby="staff-title">
+          <h2 id="staff-title">You are also the colleague</h2>
+          <p id="nothing">Refunds that are too large for the AI wait here for you.</p>
+          <div id="requests"></div>
+          <p id="staff-error" class="error" role="alert"></p>
+        </section>
+
+        <section id="receipts" aria-labelledby="receipts-title" hidden>
+          <h2 id="receipts-title">Really paid</h2>
+          <ul></ul>
+        </section>
+
+        <section id="handovers" aria-labelledby="handovers-title" hidden>
+          <h2 id="handovers-title">Handed over to you</h2>
+          <ul></ul>
+        </section>
+
+        <details id="given" hidden>
+          <summary>Everything the AI was given for the last message</summary>
+          <pre tabindex="0"></pre>
+        </details>
+
+        <section id="dark" aria-labelledby="dark-title" hidden>
+          <h2 id="dark-title">In the dark: what the AI never sees</h2>
+          <ul></ul>
+        </section>
+      </aside>
+    </main>
+
+    <p id="offline" role="status" hidden>
+      The app has stopped. Start it again with npm start. This page reconnects by itself.
+    </p>
+    <p id="announcer" class="unseen-label" role="status"></p>
+    <noscript>This page needs JavaScript.</noscript>
+  </body>
+</html>
