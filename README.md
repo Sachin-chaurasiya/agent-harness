@@ -51,6 +51,7 @@ Each lesson is a short read and a few small files. They call the model directly,
 | [8. Showing the work](concepts/08-showing-work/) | How do you let people trust something they can't see? |
 | [9. Testing](concepts/09-testing/) | How do you test something that answers differently every time? |
 | [10. Text from strangers](concepts/10-strangers/) | What if the text it reads tries to give it orders? |
+| [11. Hooks](concepts/11-hooks/) | How do you make a rule hold every time? |
 
 ## See the ideas in real agents
 

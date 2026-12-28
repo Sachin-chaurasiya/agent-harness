@@ -43,4 +43,4 @@ Don't rely on the model alone, even though it helps. We gave these mails to Clau
 
 In the [courtroom](../../agents/courtroom/), agents read web pages in every case. They can't touch files or send messages, only search and hand in quotes. It is not as strict as this lesson: they can search again after reading a page, so what you told them could end up in the search words. That is why it asks you to leave out names and secrets.
 
-Before: [9. Testing](../09-testing/). That was the last lesson. Now see them at work in the [file organizer](../../agents/file-organizer/) and the [courtroom](../../agents/courtroom/).
+Before: [9. Testing](../09-testing/). Next: [11. Hooks](../11-hooks/)

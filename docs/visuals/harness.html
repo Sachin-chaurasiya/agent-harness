@@ -7,7 +7,7 @@
 
     ?theme=dark     the dark version
     ?part=memory    points out one part and fades the rest. The parts are loop, tools, permission, see,
-                    memory, limits, recovery, showing, testing and strangers.
+                    memory, limits, recovery, showing, testing, strangers and hooks.
 
   Both together: harness.html?part=memory&theme=dark
 -->
@@ -140,6 +140,19 @@
     font: 700 18px Archivo;
   }
 
+  /* Two signs, just before and just after the tools. Only the picture for hooks shows them. */
+  .hook {
+    display: none;
+    padding: 7px 13px;
+    border-radius: 8px;
+    background: #cf3a2b;
+    color: #fff;
+    font: 800 18px/1 Archivo;
+  }
+  .hook.on {
+    display: block;
+  }
+
   /* Points out one part. The script below adds these classes. */
   .focus .part:not(.on) {
     opacity: 0.32;
@@ -166,7 +179,7 @@
   <div class="box part permission strangers" style="left: 752px; top: 150px">
     <b>Permission</b>Ask a person when it matters
   </div>
-  <div class="box part tools" style="left: 966px; top: 150px">
+  <div class="box part tools hooks" style="left: 966px; top: 150px">
     <b>Tools</b>The code that really acts
   </div>
 
@@ -200,6 +213,9 @@
       <text x="290" y="417" fill="#13271f" stroke="none">No more tools needed</text>
     </g>
   </svg>
+
+  <div class="hook hooks" style="left: 902px; top: 105px">before</div>
+  <div class="hook hooks" style="left: 1022px; top: 286px">after</div>
 
   <div class="rail part memory" style="left: 296px; background: #8fd0b0">
     <b>Memory</b>Kept between runs
