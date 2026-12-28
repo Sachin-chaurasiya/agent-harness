@@ -77,6 +77,8 @@ So measure before you make things clever. Sending everything is a good start.
 
 ## In a real agent
 
-The [courtroom](../../agents/courtroom/) does this between its two rounds. Round 2 doesn't get the whole of round 1, only the accepted points of both sides. The searches and the thrown-out quotes stay behind.
+The [support desk](../../agents/support-desk/) uses these notes for every conversation. Money is the exception: which refunds were paid comes fresh from the shop's records each time, because a saved copy could be out of date.
 
-Before: [11. Hooks](../11-hooks/). That was the last lesson. Now see them at work in the [file organizer](../../agents/file-organizer/) and the [courtroom](../../agents/courtroom/).
+The [courtroom](../../agents/courtroom/) does something like it between its two rounds. Round 2 doesn't get the whole of round 1, only the accepted points of both sides. The searches and the thrown-out quotes stay behind.
+
+Before: [11. Hooks](../11-hooks/). That was the last lesson. Now see them at work in the [file organizer](../../agents/file-organizer/), the [courtroom](../../agents/courtroom/) and the [support desk](../../agents/support-desk/).

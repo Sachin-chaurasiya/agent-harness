@@ -57,6 +57,7 @@ npm run format        # lays out the code the same way everywhere
 npm test              # the lessons
 npm --prefix agents/courtroom test
 npm --prefix agents/file-organizer test
+npm --prefix agents/support-desk test
 ```
 
 - If you only made code easier to read, its behaviour must not change. Don't edit a test to make it pass.

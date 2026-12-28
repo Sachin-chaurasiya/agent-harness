@@ -59,3 +59,18 @@ jobs:
         with: { node-version: '${{ matrix.node }}' }
       - run: npm test
       - run: npm run example < /dev/null
+  support-desk:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.9.0', 24]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run: { working-directory: agents/support-desk }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ matrix.node }}' }
+      - run: npm test
+      - run: npm run example < /dev/null

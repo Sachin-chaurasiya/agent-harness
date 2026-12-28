@@ -70,6 +70,8 @@ We gave this customer to Claude Sonnet 5.6 with the rules only in the prompt, 12
 
 ## In a real agent
 
-The [courtroom](../../agents/courtroom/)'s referee checks every quote before it counts, and tells the side why one was thrown out. It has only one check, so it sits inside the tool. Hooks pay off when several rules apply to several tools.
+The [support desk](../../agents/support-desk/) has four checks before every tool and three after it. They decide about every refund, and none of them looks at what the customer says.
+
+You don't always need hooks. The [courtroom](../../agents/courtroom/)'s referee is a single check for a single tool, so it sits inside that tool.
 
 Before: [10. Text from strangers](../10-strangers/). Next: [12. Long conversations](../12-long-conversations/)
