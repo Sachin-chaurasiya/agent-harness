@@ -7,7 +7,7 @@
 
     ?theme=dark     the dark version
     ?part=memory    points out one part and fades the rest. The parts are loop, tools, permission, see,
-                    memory, limits, recovery, showing, testing, strangers and hooks.
+                    memory, limits, recovery, showing, testing, strangers, hooks and long.
 
   Both together: harness.html?part=memory&theme=dark
 -->
@@ -140,8 +140,8 @@
     font: 700 18px Archivo;
   }
 
-  /* Two signs, just before and just after the tools. Only the picture for hooks shows them. */
-  .hook {
+  /* Small signs on the drawing. Only the picture they belong to shows them. */
+  .sign {
     display: none;
     padding: 7px 13px;
     border-radius: 8px;
@@ -149,7 +149,7 @@
     color: #fff;
     font: 800 18px/1 Archivo;
   }
-  .hook.on {
+  .sign.on {
     display: block;
   }
 
@@ -170,7 +170,7 @@
   <div class="paper" style="left: 34px; top: 392px">
     <b>The result</b>Done, or an honest “not finished”
   </div>
-  <div class="box part see strangers" style="left: 296px; top: 150px">
+  <div class="box part see strangers long" style="left: 296px; top: 150px">
     <b>What it sees</b>The task and all that has happened
   </div>
   <div class="box model part" style="left: 524px; top: 150px">
@@ -214,8 +214,10 @@
     </g>
   </svg>
 
-  <div class="hook hooks" style="left: 902px; top: 105px">before</div>
-  <div class="hook hooks" style="left: 1022px; top: 286px">after</div>
+  <div class="sign long" style="left: 296px; top: 105px">facts</div>
+  <div class="sign long" style="left: 378px; top: 105px">latest messages</div>
+  <div class="sign hooks" style="left: 902px; top: 105px">before</div>
+  <div class="sign hooks" style="left: 1022px; top: 286px">after</div>
 
   <div class="rail part memory" style="left: 296px; background: #8fd0b0">
     <b>Memory</b>Kept between runs

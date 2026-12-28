@@ -72,4 +72,4 @@ We gave this customer to Claude Sonnet 5.6 with the rules only in the prompt, 12
 
 The [courtroom](../../agents/courtroom/)'s referee checks every quote before it counts, and tells the side why one was thrown out. It has only one check, so it sits inside the tool. Hooks pay off when several rules apply to several tools.
 
-Before: [10. Text from strangers](../10-strangers/). That was the last lesson. Now see them at work in the [file organizer](../../agents/file-organizer/) and the [courtroom](../../agents/courtroom/).
+Before: [10. Text from strangers](../10-strangers/). Next: [12. Long conversations](../12-long-conversations/)

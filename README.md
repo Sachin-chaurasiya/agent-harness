@@ -52,6 +52,7 @@ Each lesson is a short read and a few small files. They call the model directly,
 | [9. Testing](concepts/09-testing/) | How do you test something that answers differently every time? |
 | [10. Text from strangers](concepts/10-strangers/) | What if the text it reads tries to give it orders? |
 | [11. Hooks](concepts/11-hooks/) | How do you make a rule hold every time? |
+| [12. Long conversations](concepts/12-long-conversations/) | What should the model see when a chat gets long? |
 
 ## See the ideas in real agents
 
