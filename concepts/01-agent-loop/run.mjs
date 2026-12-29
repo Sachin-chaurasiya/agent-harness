@@ -32,12 +32,20 @@ const preparedReplies = [
   'The loop is in agent.mjs. It gives up after 10 steps unless you set maxSteps.',
 ];
 
+// Long results are cut on the screen only. The model gets all of it.
+const MAX_SHOWN = 70;
+
+function shorten(text) {
+  return text.length > MAX_SHOWN ? `${text.slice(0, MAX_SHOWN)}... (cut)` : text;
+}
+
 const result = await runAgent({
   model: chooseModel(preparedReplies),
   task: 'Which file in this folder holds the agent loop, and after how many steps does it give up by default?',
   tools,
-  log: (name, input) => console.log(`  tool: ${name} ${JSON.stringify(input)}`),
+  log: (name, input) => console.log(`The model asks for:   ${name} ${JSON.stringify(input)}`),
+  logResult: (name, { content }) => console.log(`Your code sends back: ${shorten(content)}\n`),
 });
 
-console.log(`\n${result.answer}\n`);
+console.log(`The model asks for nothing more. It answers:\n  ${result.answer}\n`);
 console.log(`The model was asked ${result.steps} times. Finished: ${result.finished}.`);

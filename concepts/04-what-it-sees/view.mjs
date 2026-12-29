@@ -21,7 +21,7 @@ export const withView = (tool, limit = MAX_CHARACTERS) => ({
 
     // Hide first, then cut. The other way round, half a key at the cut no longer looks like a key
     // and slips through.
-    const { text, found } = redact(String(result));
+    const { text, found } = redact(asText(result));
     const view = { text: text.slice(0, limit) };
 
     // Without these notes, the model may take half a file for the whole truth.
@@ -32,6 +32,12 @@ export const withView = (tool, limit = MAX_CHARACTERS) => ({
     return view;
   },
 });
+
+// A tool may return a list or an object. String() would turn that into "[object Object]".
+function asText(result) {
+  if (typeof result === 'string') return result;
+  return JSON.stringify(result) ?? '';
+}
 
 // The model reads error messages too, and those can quote the very line that holds the secret.
 async function runWithSafeErrors(tool, input, limit) {

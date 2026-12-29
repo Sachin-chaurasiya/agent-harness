@@ -17,7 +17,9 @@ export async function runAgent({
   system,
   // A model that never stops asking for tools would otherwise run, and cost money, forever.
   maxSteps = 10,
+  // These two are only for watching: what the model asks for, and what it gets back.
   log = () => {},
+  logResult = () => {},
 }) {
   const messages = [{ role: 'user', content: task }];
   const menu = describeTools(tools);
@@ -40,7 +42,7 @@ export async function runAgent({
     }
 
     // 3. Run each tool it asked for. The model never runs anything itself.
-    const results = await runRequestedTools(reply, tools, log);
+    const results = await runRequestedTools(reply, tools, { log, logResult });
 
     // 4. Hand back what happened, and go around again. Results go in as a "user" message, because
     //    a conversation has only two roles, and everything the model didn't write is ours.
@@ -65,12 +67,13 @@ function textOf(reply) {
   return textBlocks.map(block => block.text).join('\n');
 }
 
-async function runRequestedTools(reply, tools, log) {
+async function runRequestedTools(reply, tools, { log, logResult }) {
   const results = [];
   for (const { type, id, name, input } of reply.content) {
     if (type !== 'tool_use') continue;
     log(name, input);
     const outcome = await runTool(tools[name], name, input);
+    logResult(name, outcome);
     // The id tells the model which of its requests this result belongs to.
     results.push({ type: 'tool_result', tool_use_id: id, ...outcome });
   }

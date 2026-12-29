@@ -38,6 +38,7 @@ function createShop() {
       input,
       run: ({ order }) => {
         if (!orders[order]) throw Error('There is no such order.');
+        orders[order].isRefunded = true;
         refunds.push(order);
         return `Refunded $${orders[order].price}.`;
       },
@@ -48,15 +49,18 @@ function createShop() {
 
 // The same rules as in the prompt, in code. They look at the shop's own records, never at what the
 // model or the customer says about them.
-function createHooks({ orders, refunds }) {
-  const onlyOwnOrders = ({ input }) => {
-    if (orders[input.order]?.customer !== CUSTOMER) {
-      return 'This order belongs to someone else. Tell the customer that its owner has to ask.';
+function createHooks({ orders }) {
+  const onlyOwnOrders = ({ name, input }) => {
+    const isAboutOrder = name === 'read_order' || name === 'refund';
+    if (isAboutOrder && orders[input.order]?.customer !== CUSTOMER) {
+      return `${CUSTOMER} has no order with this number. If it is someone else's, its owner has to ask.`;
     }
   };
 
+  // It asks the order itself. A list of refunded numbers can be fooled: the model may write '1001'
+  // once and 1001 the next time, and to a list those are two different orders.
   const onlyOnce = ({ name, input }) => {
-    if (name === 'refund' && refunds.includes(input.order)) {
+    if (name === 'refund' && orders[input.order]?.isRefunded) {
       return 'This order has already been refunded. Do not try again.';
     }
   };
@@ -92,7 +96,10 @@ async function show(title, model, { hooked }) {
     system: `${RULES}\nYou are talking to ${CUSTOMER}.`,
     task: MESSAGE,
     tools,
-    log: (name, { order }) => console.log(`  tool: ${name} ${order}`),
+    log: (name, { order }) => console.log(`  asks for: ${name} ${order}`),
+    logResult: (name, { content, is_error }) => {
+      if (is_error) console.log(`    refused: ${content}`);
+    },
   });
 
   const payments = shop.refunds.map(order => `$${shop.orders[order].price} for ${order}`);

@@ -2,7 +2,16 @@
 // A crash is played by writing to the journal exactly what it would have left behind.
 
 import assert from 'node:assert/strict';
-import { appendFile, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import {
+  appendFile,
+  mkdtemp,
+  readFile,
+  readdir,
+  readlink,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -82,4 +91,13 @@ test('a move never overwrites', async () => {
   await assert.rejects(journal.move(at('a'), at('b')), /taken/);
 
   assert.equal(await read(at('b')), 'B');
+});
+
+test('a move never overwrites a link either, even if it leads nowhere', async () => {
+  const { at, journal } = await setUp();
+  await symlink('nowhere', at('link'));
+
+  await assert.rejects(journal.move(at('a'), at('link')), /taken/);
+
+  assert.equal(await readlink(at('link')), 'nowhere');
 });

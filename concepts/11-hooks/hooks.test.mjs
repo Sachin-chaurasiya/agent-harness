@@ -132,6 +132,18 @@ test('when an after hook breaks, the model hears that it was done, but no detail
   assert.equal(logged.length, 1);
 });
 
+test('an after hook that returns something by accident counts as broken, not as a failed payment', async () => {
+  for (const accident of [1, 'logged', null, {}]) {
+    const { paid, broken, tools } = setUp({ after: [() => accident] });
+
+    const result = await tools.pay.run({ amount: 5 });
+
+    assert.match(result, /It was done.*Do not do it again/);
+    assert.deepEqual(paid, [5]);
+    assert.equal(broken.length, 1);
+  }
+});
+
 test('when an after hook breaks on a failure, the model is not told that it was done', async () => {
   const { tools } = setUp({ after: [breaks] });
 

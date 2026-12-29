@@ -13,6 +13,7 @@
 //                problem such as 'max_tokens' (it was cut off)
 //   content      a list of blocks. Each is text:      { type: 'text', text: 'Three files.' }
 //                or a request to use a tool:          { type: 'tool_use', id, name, input }
+//                A real model may add its own notes from thinking. Send those back unchanged.
 //
 // Three functions are used from here. claude() asks the real model, scripted() plays a pretend one,
 // and chooseModel() picks between them, so that every lesson also runs without a key.

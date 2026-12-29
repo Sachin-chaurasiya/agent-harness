@@ -1,9 +1,12 @@
-// Lesson 6: twelve files are sorted in rounds of five, and every run is cut off on purpose. Compare
-// what each run says about being finished with how many files are really left.
+// Lesson 6, in two parts. First a pretend model never stops asking, until its budget is spent. Then
+// twelve files are sorted in rounds of five, and every run is cut off on purpose. Compare what each
+// run says about being finished with how many files are really left.
 
 import { runAgent } from '../01-agent-loop/agent.mjs';
 import { chooseModel } from '../model.mjs';
 import { inRounds, withBudget } from './limits.mjs';
+
+await showBudget();
 
 const MAX_TOKENS = 20_000;
 const FILES_PER_ROUND = 5;
@@ -80,3 +83,28 @@ const result = await inRounds({
 console.log(
   `\nAll sorted: ${result.done}, in ${result.rounds} rounds. Tokens used: ${model.used || 'none, no real model was asked'}`,
 );
+
+// It has far more steps than it can pay for, so here the budget is what ends the run.
+async function showBudget() {
+  const budget = 5000;
+  const neverStops = async () => ({
+    stop_reason: 'tool_use',
+    content: [{ type: 'tool_use', id: 'again', name: 'look', input: {} }],
+    usage: { input_tokens: 900, output_tokens: 100 },
+  });
+  const limitedModel = withBudget(neverStops, budget);
+  const look = {
+    description: 'Look again.',
+    input: { type: 'object', properties: {} },
+    run: () => 'Nothing new.',
+  };
+
+  const { finished, reason } = await runAgent({
+    model: limitedModel,
+    tools: { look },
+    task: 'Look until something changes.',
+    maxSteps: 1000,
+  });
+  console.log(`A pretend model that never stops, with a budget of ${budget} tokens:`);
+  console.log(`  It used ${limitedModel.used}. The run says finished: ${finished} (${reason}).\n`);
+}

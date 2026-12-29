@@ -1,7 +1,7 @@
 // Writes down every move, so that all of them can be taken back later, even after a crash.
 // The journal is a plain text file with one move per line: {"from":"...","to":"..."}
 
-import { appendFile, mkdir, readFile, rename, stat } from 'node:fs/promises';
+import { appendFile, lstat, mkdir, readFile, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 export function createJournal(file) {
@@ -53,7 +53,9 @@ export function createJournal(file) {
 
 async function writeNote(file, move) {
   // The line break comes first, so that a line a crash cut short can't swallow this one.
-  await appendFile(file, `\n${JSON.stringify(move)}`);
+  // `flush` waits until the note is really on the disk. Without it, a power cut could keep the move
+  // and lose the note.
+  await appendFile(file, `\n${JSON.stringify(move)}`, { flush: true });
 }
 
 async function readNotes(file) {
@@ -72,8 +74,10 @@ async function readNotes(file) {
   return moves;
 }
 
+// `lstat` looks at a link itself. `stat` would follow it, find nothing behind a broken link, and the
+// link would be overwritten.
 async function exists(path) {
-  return stat(path).then(
+  return lstat(path).then(
     () => true,
     () => false,
   );

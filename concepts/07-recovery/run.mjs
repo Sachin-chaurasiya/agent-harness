@@ -64,7 +64,7 @@ try {
   console.log(`Undo: ${restored.length} put back. Left alone: ${leftAlone}\n`);
   await showDesk('After undo:');
 
-  // The list of files looks the same whether or not your letter survived, so read it too.
+  // The list of files can look fine even if your letter was lost, so read it too.
   console.log(`letter.txt still says: "${await readFile(letter, 'utf8')}"`);
 } finally {
   await rm(root, { recursive: true });

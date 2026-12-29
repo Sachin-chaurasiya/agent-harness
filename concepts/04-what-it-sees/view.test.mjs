@@ -35,6 +35,12 @@ test('says when something was hidden or cut, and says nothing when it was not', 
   assert.match(hidden, /^1 /);
 });
 
+test('shows what is in a list or an object, without its secrets', async () => {
+  const { text } = await show({ moved: ['a.txt'], password: 'hunter2' });
+
+  assert.equal(text, '{"moved":["a.txt"],"password":"[hidden]"}');
+});
+
 test('hides the everyday ways to write a password', () => {
   const lines = [
     '{"password": "hunter2"}',

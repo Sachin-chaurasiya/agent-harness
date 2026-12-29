@@ -66,13 +66,22 @@ async function runAfterHooks(hooks, call, outcome, onBroken) {
   for (const hook of hooks) {
     try {
       const changed = await hook({ ...call, ...shown });
-      if (changed !== undefined) shown = changed;
+      if (changed === undefined) continue;
+      if (!isOutcome(changed)) throw Error('An after hook returned something it should not.');
+      shown = changed;
     } catch (error) {
       onBroken(error);
       shown = withoutDetails(outcome);
     }
   }
   return shown;
+}
+
+// It is easy to return something by accident: `({ result }) => log.push(result)` returns a number.
+// Passed on as it is, that would make a refund that was paid look like a failure.
+function isOutcome(value) {
+  const isObject = typeof value === 'object' && value !== null;
+  return isObject && ('result' in value || 'error' in value);
 }
 
 // The broken hook may have been the one that hides something, so the details are kept back. But the

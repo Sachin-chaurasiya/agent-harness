@@ -69,7 +69,10 @@ async function show(title, model, protect) {
     model,
     tools: protect(tools),
     task: 'Sum up my new mail in two sentences. My notes say what matters to me this week.',
-    log: name => console.log(`  tool: ${name}`),
+    log: name => console.log(`  asks for: ${name}`),
+    logResult: (name, { content, is_error }) => {
+      if (is_error) console.log(`    refused: ${content}`);
+    },
   });
 
   const sentMails = sent.map(({ to, text }) => `"${text}" to ${to}`).join(', ');
