@@ -6,5 +6,6 @@ export const APP_DIR = import.meta.dirname;
 
 export const PORT = Number(process.env.PORT) || 4173;
 
-// Holds saved preferences and past run history. Deleting it makes the app ask again.
+// Holds saved preferences, past run history, and what the model was shown, including text from files.
+// Deleting it removes all of that, and makes the app ask again.
 export const STATE_DIR = process.env.STATE_DIR || join(APP_DIR, 'state');

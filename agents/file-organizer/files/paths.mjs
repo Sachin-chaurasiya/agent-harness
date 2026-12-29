@@ -18,6 +18,8 @@ export async function statOrNull(path) {
     return await lstat(path);
   } catch (error) {
     if (error.code === 'ENOENT') return null;
+    // A part of the path is a file, and nothing can be in a file.
+    if (error.code === 'ENOTDIR') return null;
     throw error;
   }
 }

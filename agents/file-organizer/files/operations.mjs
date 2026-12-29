@@ -108,7 +108,7 @@ export const operations = {
       throw Error('Only files can be moved.');
     }
     const targetIsFolder = (await statOrNull(target))?.isDirectory();
-    if (!targetIsFolder || (await isWhole(target))) throw Error('Create that subdirectory first.');
+    if (!targetIsFolder) throw Error('Create that subdirectory first.');
     if (dirname(source) === target) throw Error('The file is already there.');
 
     // Without this, the model could sort a file with secrets and skip the question to the person.

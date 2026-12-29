@@ -1,4 +1,4 @@
-// The file organizer: a small web server that runs on this computer. Start reading here.
+// The file organizer: a small web server that runs on this computer.
 //
 // It answers the page, and starts and stops everything else. Where to find what:
 //
@@ -8,7 +8,7 @@
 //   undo/    the record of every run, and how to put things back (runs.mjs)
 //   public/  the page itself
 //
-// To follow one run: web/start-run.mjs, then files/organize.mjs, then agent/sort-batch.mjs.
+// To follow one run, start with files/organize.mjs, then read agent/sort-batch.mjs.
 
 import { createServer } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -108,7 +108,7 @@ function listen() {
 
 function explainStartFailure(error) {
   if (error.code !== 'EADDRINUSE') return error;
-  return `Port ${PORT} is taken. The file organizer may already be running. To use another one: PORT=4175 npm start`;
+  return `Port ${PORT} is taken. The file organizer may already be running. To use another one: PORT=4180 npm start`;
 }
 
 async function shutDown() {

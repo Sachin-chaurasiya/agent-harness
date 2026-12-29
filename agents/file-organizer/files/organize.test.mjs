@@ -11,6 +11,7 @@ import {
   moveAllTo,
   moveTo,
   namesIn,
+  recordedRun,
   runWith,
   snapshot,
   withRecord,
@@ -50,6 +51,26 @@ test('flattens without losing same-named files, keeps apps and code projects who
 
   const counts = events.at(-1).folders.map(folder => folder.count);
   assert.deepEqual(counts.sort(), [1, 4]);
+});
+
+test('a code project without .git stays whole, and a loose project file locks no folder', async () => {
+  const root = await createFolder('downloaded', {
+    'shop/package.json': '{}',
+    'shop/src/index.js': '1',
+    'shop/test/index.js': '2',
+    'package.json': '{}',
+    'notes.txt': 'n',
+  });
+
+  await recordedRun('downloaded', root, async () => {
+    await moveTo('Code', root, 'package.json');
+    await moveTo('Code', root, 'shop');
+    await moveTo('Code', root, 'notes.txt');
+  });
+
+  assert.deepEqual(await namesIn(root), ['Code']);
+  assert.deepEqual(await namesIn(root, 'Code'), ['notes.txt', 'package.json', 'shop']);
+  assert.deepEqual(await namesIn(root, 'Code/shop'), ['package.json', 'src', 'test']);
 });
 
 test('a model failure leaves the files in place instead of dumping them in Other', async () => {

@@ -4,7 +4,7 @@
 // it is made, so a crash can't leave a change that nobody knows about.
 
 import { link, lstat, mkdir, readdir, rename, rmdir, unlink } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 import { record } from './current-record.mjs';
 import { hasPackageName, isFinderFile } from './items.mjs';
 import { statOrNull } from './paths.mjs';
@@ -20,15 +20,17 @@ let lastMove = Promise.resolve();
 
 // Moves an item into a folder and returns its new path.
 export function moveInto(source, directory) {
-  const move = lastMove.then(() => moveToFreeName(source, directory));
+  const wanted = join(directory, basename(source));
+  const move = lastMove.then(() => moveToFreeName(source, wanted, record));
   // The next one only waits for this one. It should not fail because this one did.
   lastMove = move.catch(() => {});
   return move;
 }
 
-// A taken name becomes "name (2).ext".
-async function moveToFreeName(source, directory) {
-  const [stem, ending] = splitName(source, await lstat(source));
+// Moves an item to the wanted path and returns its new path. A taken name becomes "name (2).ext".
+export async function moveToFreeName(source, wanted, writeNote) {
+  const directory = dirname(wanted);
+  const [stem, ending] = splitName(wanted, await lstat(source));
 
   for (let number = 1; ; number++) {
     const name = number === 1 ? stem + ending : shorten(stem, ` (${number})${ending}`);
@@ -36,7 +38,7 @@ async function moveToFreeName(source, directory) {
     if (await statOrNull(target)) continue;
 
     try {
-      await noteThenMove(source, target, record);
+      await noteThenMove(source, target, writeNote);
       return target;
     } catch (error) {
       // Another program took the name in the meantime. Try the next number.

@@ -2,11 +2,14 @@
 //
 // Two rules: never lose or overwrite anything, and say which files were left alone and why. Undo
 // notes its own moves as well, so an undo that is cut off can be started again.
+//
+// put-back.mjs finds a way back for every file. This file does what comes before and after it.
 
-import { chmod, mkdir, unlink } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
-import { noteThenMove, removeIfEmpty } from '../files/moving.mjs';
+import { chmod, realpath, rename, unlink } from 'node:fs/promises';
+import { basename, dirname, join } from 'node:path';
+import { removeIfEmpty } from '../files/moving.mjs';
 import { statOrNull } from '../files/paths.mjs';
+import { isSteppedAside, makeFolder, putFilesBack } from './put-back.mjs';
 
 export async function undoRun(records, id) {
   await settle(records, id);
@@ -15,7 +18,13 @@ export async function undoRun(records, id) {
   const writeNote = note => records.append(id, note);
 
   const { unchanged, changed } = await compareWithRecord(run.moved);
-  const { restored, blocked } = await putFilesBack(unchanged, id, writeNote);
+  await respellFolders(run.existedBefore);
+  const { restored, blocked } = await putFilesBack(unchanged, {
+    id,
+    root: run.root,
+    writeNote,
+    removeEmptyFolders: () => removeFoldersOfRun(run, writeNote),
+  });
   const skipped = [...changed, ...blocked];
   await putFoldersBack(run, writeNote);
 
@@ -69,8 +78,13 @@ async function compareWithRecord(moved) {
     if (path === note.from) continue;
 
     const reason = whatChanged(await statOrNull(path), note);
-    if (reason) changed.push({ path, reason });
-    else unchanged.push({ start: path, at: path, from: note.from });
+    if (reason) {
+      changed.push({ path, reason });
+      continue;
+    }
+    // If an earlier undo was cut off, a file may still be aside. The run left it in the place before.
+    const start = isSteppedAside(path) ? note.last : path;
+    unchanged.push({ start, at: path, from: note.from });
   }
   return { unchanged, changed };
 }
@@ -84,86 +98,29 @@ function whatChanged(info, { size, mtime, ino }) {
   return null;
 }
 
-/**
- * Goes over the files again and again, because one file may first have to leave the place that
- * another one needs. It ends when all are back, or when nothing can move any more.
- *
- * @param {{ start: string, at: string, from: string }[]} items Where each file was when undo
- *   started, where it is now, and where it belongs.
- */
-async function putFilesBack(items, id, writeNote) {
-  const restored = [];
-  let waiting = items;
-  let asideCount = 0;
+const foldersRemoved = existedBefore =>
+  [...existedBefore].filter(([, existed]) => existed).map(([path]) => path);
 
-  while (waiting.length > 0) {
-    const stillWaiting = await putBackWherePossible(waiting, restored, writeNote);
+const foldersMade = existedBefore =>
+  [...existedBefore].filter(([, existed]) => !existed).map(([path]) => path);
 
-    if (stillWaiting.length === waiting.length) {
-      // Files can sit in each other's old places. Step one aside to free the rest.
-      const blocker = findBlocker(stillWaiting);
-      if (!blocker) return { restored, blocked: stillWaiting.map(describeBlocked) };
+// To a Mac, "invoices" and "Invoices" are one folder. If the run removed the first and made the
+// second, every old place in it seems to be taken, and taken by the very file that belongs there.
+async function respellFolders(existedBefore) {
+  const made = new Set(foldersMade(existedBefore));
 
-      blocker.steppedAside = true;
-      const asideName = `.undo-${id.slice(0, 8)}-${asideCount++}`;
-      await moveItem(blocker, join(dirname(blocker.at), asideName), writeNote);
-    }
-    waiting = stillWaiting;
+  for (const path of foldersRemoved(existedBefore)) {
+    const onDisk = await realpath(path).catch(() => null);
+    const wasMadeByRun = made.has(onDisk);
+    if (!wasMadeByRun) continue;
+    await rename(onDisk, join(dirname(onDisk), basename(path)));
   }
-  return { restored, blocked: [] };
-}
-
-// Returns the ones that could not be put back yet.
-async function putBackWherePossible(items, restored, writeNote) {
-  const stillWaiting = [];
-  for (const item of items) {
-    try {
-      if (await statOrNull(item.from)) {
-        stillWaiting.push(item);
-        continue;
-      }
-      await makeFolder(dirname(item.from), writeNote);
-      await moveItem(item, item.from, writeNote);
-      restored.push({ from: item.start, to: item.from });
-    } catch (error) {
-      item.errorCode = error.code;
-      stillWaiting.push(item);
-    }
-  }
-  return stillWaiting;
-}
-
-// An item in a place that another one needs. Each may step aside only once, or this could go on
-// forever.
-function findBlocker(items) {
-  const neededPlaces = new Set(items.map(item => item.from));
-  return items.find(item => neededPlaces.has(item.at) && !item.steppedAside);
-}
-
-function describeBlocked({ at, errorCode }) {
-  const reason = errorCode
-    ? `It could not be moved (${errorCode}).`
-    : 'Something else is in its old place.';
-  return { path: at, reason };
-}
-
-async function moveItem(item, target, writeNote) {
-  await noteThenMove(item.at, target, writeNote);
-  item.at = target;
-}
-
-async function makeFolder(path, writeNote) {
-  if (await statOrNull(path)) return;
-  await writeNote({ op: 'mkdir', path });
-  // Private until putFoldersBack gives it its own settings back.
-  await mkdir(path, { recursive: true, mode: 0o700 });
 }
 
 // Brings back the folders the run removed, also the empty ones, and removes the ones it made.
-async function putFoldersBack({ existedBefore, modes }, writeNote) {
-  const folders = [...existedBefore];
-  const removedByRun = folders.filter(([, existed]) => existed).map(([path]) => path);
-  const madeByRun = folders.filter(([, existed]) => !existed).map(([path]) => path);
+async function putFoldersBack(run, writeNote) {
+  const { existedBefore, modes } = run;
+  const removedByRun = foldersRemoved(existedBefore);
 
   for (const path of removedByRun) await makeFolder(path, writeNote).catch(() => {});
 
@@ -174,7 +131,15 @@ async function putFoldersBack({ existedBefore, modes }, writeNote) {
     if (isFolder) await chmod(path, modes.get(path) ?? 0o755);
   }
 
+  await removeFoldersOfRun(run, writeNote);
+}
+
+async function removeFoldersOfRun({ existedBefore }, writeNote) {
   // Last made, first removed, so that a folder is empty by the time it is its turn. One that still
   // holds something stays.
-  for (const path of madeByRun.reverse()) await removeIfEmpty(path, writeNote).catch(() => {});
+  for (const path of foldersMade(existedBefore).reverse()) {
+    // Under this name a Mac may find a folder that is spelled differently, and was there before.
+    const onDisk = await realpath(path).catch(() => null);
+    if (onDisk === path) await removeIfEmpty(path, writeNote).catch(() => {});
+  }
 }

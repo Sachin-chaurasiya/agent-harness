@@ -4,7 +4,7 @@ import { lstat, realpath } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, dirname, relative, resolve, sep } from 'node:path';
 import { APP_DIR } from '../settings.mjs';
-import { isWhole } from './items.mjs';
+import { isAppOrRepository } from './items.mjs';
 import { inside } from './paths.mjs';
 
 const SYSTEM_OR_HIDDEN = /^(Library|\..*)$/;
@@ -40,9 +40,10 @@ export async function resolveRoot(input) {
 }
 
 // The folders above it count too: "project/src" is as much a part of the project as "project" is.
+// A project file such as "package.json" is no reason to refuse: one often lies around in Downloads.
 async function refuseAppsAndProjects(home, root) {
   for (let folder = root; folder !== home; folder = dirname(folder)) {
-    if (await isWhole(folder)) {
+    if (await isAppOrRepository(folder)) {
       throw Error(`${basename(folder)} is an app or a code project. Organizing it would break it.`);
     }
   }

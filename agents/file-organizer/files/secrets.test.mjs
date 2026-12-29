@@ -6,13 +6,30 @@ import { KEYS } from '../testing.mjs';
 import { redactKeys } from './secrets.mjs';
 
 test('a file full of half-written secrets is checked quickly', () => {
-  const text = 'secret='.repeat(30_000);
+  for (const beginning of ['secret=', 'password=', '-eyJabcdefgh', 'a.b://c:']) {
+    const text = beginning.repeat(30_000);
 
-  const started = Date.now();
-  redactKeys(text);
-  const took = Date.now() - started;
+    const started = Date.now();
+    redactKeys(text);
+    const took = Date.now() - started;
 
-  assert.ok(took < 1000, `took ${took} ms`);
+    assert.ok(took < 1000, `${beginning} took ${took} ms`);
+  }
+});
+
+test('blacks out a whole password, also a short one with signs in it', () => {
+  const passwords = {
+    'password: S3cretPw!9': 'password: [REDACTED]',
+    'DB_PASSWORD=Sommer2026!': 'DB_PASSWORD=[REDACTED]',
+    '{"password": "Tr0ub4dor&3"}': '{"password": "[REDACTED]"}',
+    'password=abcdefgh12345678!the-rest': 'password=[REDACTED]',
+    'postgres://admin:S3cr3t@db.example.com/prod':
+      'postgres://admin:[REDACTED]@db.example.com/prod',
+  };
+
+  for (const [line, expected] of Object.entries(passwords)) {
+    assert.deepEqual(redactKeys(line), { text: expected, count: 1 });
+  }
 });
 
 test('redacts every known key and assigned secrets, and leaves ordinary text alone', () => {
@@ -48,6 +65,10 @@ test('redacts every known key and assigned secrets, and leaves ordinary text alo
     'API_KEY=your-api-key-goes-here',
     'The secret is to whisk the eggs well',
     'Flight XX117, ref TEST01',
+    'password: your-password-here',
+    'Password: at least 8 characters',
+    'postgres://user:password@localhost',
+    'See http://localhost:4173/a@b',
   ];
   for (const line of ordinaryLines) assert.deepEqual(redactKeys(line), { text: line, count: 0 });
 });

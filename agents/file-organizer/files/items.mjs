@@ -32,14 +32,51 @@ const PACKAGE_NAME = new RegExp(`\\.(${PACKAGE_ENDINGS.join('|')})$`, 'i');
 // Only looks at the name, so ask this about folders. A plain file may have one of these endings too.
 export const hasPackageName = path => PACKAGE_NAME.test(path);
 
+// Every code project has a file like one of these, also when it was downloaded without its `.git`.
+const PROJECT_FILES = new Set([
+  'package.json',
+  'pyproject.toml',
+  'Cargo.toml',
+  'go.mod',
+  'pom.xml',
+  'build.gradle',
+  'build.gradle.kts',
+  'Gemfile',
+  'composer.json',
+]);
+
 // True for a folder that has to stay in one piece: an app or anything like it, or a code project.
 export async function isWhole(path) {
+  return (await isAppOrRepository(path)) || (await looksLikeProject(path));
+}
+
+export async function isAppOrRepository(path) {
   if (hasPackageName(path)) return true;
+  return falseIfLocked(async () => (await statOrNull(join(path, '.git'))) !== null);
+}
+
+// A project file alone is not enough. The agent may put a single "package.json" into a folder with
+// other files, and would then be locked out of it. Its own folders hold no other plain folders.
+async function looksLikeProject(path) {
+  return falseIfLocked(async () => {
+    if (!(await statOrNull(path))?.isDirectory()) return false;
+
+    const entries = await readdir(path, { withFileTypes: true });
+    if (!entries.some(entry => PROJECT_FILES.has(entry.name))) return false;
+
+    for (const entry of entries) {
+      if (entry.isDirectory() && !(await isWhole(join(path, entry.name)))) return true;
+    }
+    return false;
+  });
+}
+
+// Nobody can tell what is in a locked folder. Calling it a plain one is safe, because nothing can be
+// taken out of it either. Whoever tries gets this same error, and leaves it behind.
+async function falseIfLocked(check) {
   try {
-    return (await statOrNull(join(path, '.git'))) !== null;
+    return await check();
   } catch (error) {
-    // Nobody can tell what is in a locked folder. Calling it a plain one is safe, because nothing can
-    // be taken out of it either. Whoever tries gets this same error, and leaves it behind.
     if (isNoAccess(error)) return false;
     throw error;
   }

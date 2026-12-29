@@ -89,9 +89,13 @@ function summarize(run, laterRuns) {
   };
 }
 
-// Whether this run moved anything that hasn't been undone. It doesn't ask if any file is still away
+// Whether this run changed anything that hasn't been undone. It doesn't ask if any file is still away
 // from its old place: an undo cut off at its last step has every file back, but folders still to tidy.
-const isStillInPlace = ({ undone, moved }) => !undone && moved.size > 0;
+function isStillInPlace({ undone, moved, existedBefore }) {
+  // A run can break off after it removed empty folders and before it moved a file.
+  const removedFolder = [...existedBefore.values()].includes(true);
+  return !undone && (moved.size > 0 || removedFolder);
+}
 
 const overlap = (folderA, folderB) => inside(folderA, folderB) || inside(folderB, folderA);
 

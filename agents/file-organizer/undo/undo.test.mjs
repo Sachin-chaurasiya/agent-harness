@@ -225,3 +225,85 @@ test(
     assert.deepEqual(await snapshot(root), before);
   },
 );
+
+test(
+  'undo brings back a folder that the run made again with other capitals',
+  { skip: process.platform !== 'darwin' && 'only a Mac sees both names as one folder' },
+  async () => {
+    const root = await createFolder('capitals', { 'invoices/a.txt': 'a', 'b.txt': 'b' });
+    await mkdir(join(root, 'photos'));
+    const before = await snapshot(root);
+
+    await recordedRun('capitals', root, async () => {
+      await moveTo('Invoices', root, 'a.txt');
+      await moveTo('Photos', root, 'b.txt');
+    });
+
+    assert.deepEqual((await runs.undo('capitals')).skipped, []);
+    assert.deepEqual(await snapshot(root), before);
+  },
+);
+
+test('undo works when a file has the name of an old folder, and a new folder the name of an old file', async () => {
+  const root = await createFolder('names', {
+    'Tools/ffmpeg/ffmpeg': 'program',
+    'Tools/ffmpeg/manual.pdf': 'manual',
+    letters: 'a file without an ending',
+    'z.txt': 'z',
+  });
+  const before = await snapshot(root);
+
+  await recordedRun('names', root, async () => {
+    await moveTo('Tools', root, 'ffmpeg');
+    await moveTo('Tools', root, 'manual.pdf');
+    await moveTo('Texts', root, 'letters');
+    await moveTo('letters', root, 'z.txt');
+  });
+
+  assert.deepEqual((await runs.undo('names')).skipped, []);
+  assert.deepEqual(await snapshot(root), before);
+});
+
+test('a file that cannot go back keeps a name that a person can find', async () => {
+  const root = await createFolder('visible', {
+    'docs/report.txt': 'A',
+    'invoices/report.txt': 'B',
+  });
+  await recordedRun('visible', root, async () => {
+    await moveTo('invoices', root, 'report.txt');
+    await moveTo('archive', root, 'report (2).txt');
+  });
+
+  // Something new is where the first file came from, and the second needs the place it is in now.
+  await mkdir(join(root, 'docs'));
+  await writeFile(join(root, 'docs/report.txt'), 'new');
+  const { skipped } = await runs.undo('visible');
+
+  assert.deepEqual(
+    skipped.map(item => item.path),
+    [join(root, 'invoices/report (2).txt')],
+  );
+  assert.deepEqual(await snapshot(root), {
+    docs: 'folder',
+    'docs/report.txt': 'new',
+    invoices: 'folder',
+    'invoices/report (2).txt': 'A',
+    'invoices/report.txt': 'B',
+  });
+});
+
+test('empty folders come back too when the run broke off before it moved a file', async () => {
+  const root = await createFolder('onlyfolders', { 'a.txt': 'a' });
+  await mkdir(join(root, '2026/Taxes'), { recursive: true });
+  const before = await snapshot(root);
+
+  const failAtOnce = async () => ({ status: 'failed', reason: 'No answer.' });
+  const brokenRun = withRecord(await runs.start('onlyfolders', root), () =>
+    runWith(failAtOnce, root),
+  );
+  await assert.rejects(brokenRun, /No answer/);
+  assert.deepEqual(await namesIn(root), ['a.txt']);
+
+  await runs.undo('onlyfolders');
+  assert.deepEqual(await snapshot(root), before);
+});

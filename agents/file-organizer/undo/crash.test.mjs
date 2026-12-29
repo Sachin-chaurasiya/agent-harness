@@ -17,6 +17,8 @@ import {
   snapshot,
   withRecord,
 } from '../testing.mjs';
+import { createRecords } from './run-record.mjs';
+import { undoRun } from './undo.mjs';
 
 test('whenever the app crashes, undo still finds every file, and a continued run can still be undone', async () => {
   let crashCount = 0;
@@ -142,6 +144,46 @@ test('an undo that was cut off at its last step can be finished', async () => {
 
   assert.deepEqual(await snapshot(root), before);
 });
+
+test('an undo that was cut off anywhere can be finished', async () => {
+  const cutUndoAt = async noteNumber => {
+    const id = `cutat-${noteNumber}`;
+    const root = await createFolder(id, {
+      'Tools/ffmpeg/ffmpeg': 'program',
+      'Tools/ffmpeg/manual.pdf': 'manual',
+      letters: 'a file without an ending',
+      'z.txt': 'z',
+    });
+    const before = await snapshot(root);
+    await recordedRun(id, root, async () => {
+      await moveTo('Tools', root, 'ffmpeg');
+      await moveTo('Tools', root, 'manual.pdf');
+      await moveTo('Texts', root, 'letters');
+      await moveTo('letters', root, 'z.txt');
+    });
+
+    const records = createRecords(RUNS_DIR);
+    const writeNote = crashAt(note => records.append(id, note), noteNumber, 'after');
+    const cutRecords = { ...records, append: (_, note) => writeNote(note) };
+    const wasCut = await undoRun(cutRecords, id).then(
+      () => false,
+      () => true,
+    );
+    if (wasCut) await runs.undo(id).catch(ignoreFinished);
+
+    assert.deepEqual(await snapshot(root), before, id);
+    return wasCut;
+  };
+
+  let noteNumber = 1;
+  while (await cutUndoAt(noteNumber)) noteNumber++;
+  assert.ok(noteNumber > 10, `only ${noteNumber} cuts were tried`);
+});
+
+// The cut can come right after the last note. Then there is nothing left to undo.
+function ignoreFinished(error) {
+  if (!/no longer/.test(error.message)) throw error;
+}
 
 test('a note that a crash cut in half does not swallow the next one', async () => {
   const root = await createFolder('half', { 'a.txt': 'a', 'b.txt': 'b' });

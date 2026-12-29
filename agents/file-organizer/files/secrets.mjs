@@ -17,8 +17,16 @@ const KEY_FORMATS = [
   /(?<![A-Za-z0-9])(?:xox[abeprs]|xapp)-[A-Za-z0-9-]{10,}/g, // Slack
   /(?<![A-Za-z0-9])(?:hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{36})/g, // Hugging Face, npm
   /(?<![A-Za-z0-9])SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{30,}/g, // SendGrid
-  /(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, // JWT
+  /(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{8,500}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, // JWT
 ];
+
+// A password is often short and full of signs, so everything up to a space or a quote mark goes. It
+// needs a digit, like the values below.
+const PASSWORD = /(passw(?:or)?d["'`]?\s*[:=]+>?\s*["'`]?)(?=[^\s"'`\d]{0,200}\d)([^\s"'`]{8,})/gi;
+
+// The password in an address, as in postgres://name:password@server.
+const ADDRESS_PASSWORD =
+  /(\b[a-z][a-z0-9+.-]{0,20}:\/\/[^\s:/@]{0,100}:)(?=[^\s/@\d]{0,200}\d)([^\s/@]{3,200})(?=@)/gi;
 
 // Any other long value counts as a secret if the words before it say so, as in `API_KEY=...` or
 // `my api key is ...`. Two limits keep these patterns honest:
@@ -38,7 +46,10 @@ export function redactKeys(text) {
 
   let redacted = text;
   for (const format of KEY_FORMATS) redacted = redacted.replace(format, blackOut);
-  // The words before the value stay, so the reader can still tell what was there.
+  // The words before the value stay, so the reader can still tell what was there. Passwords go first:
+  // NAMED_SECRET stops at the first unusual sign and would leave the rest of one.
+  redacted = redacted.replace(PASSWORD, (match, name) => name + blackOut());
+  redacted = redacted.replace(ADDRESS_PASSWORD, (match, address) => address + blackOut());
   redacted = redacted.replace(NAMED_SECRET, (match, name, gap) => name + gap + blackOut());
   redacted = redacted.replace(BEARER_TOKEN, (match, word) => word + blackOut());
 

@@ -72,7 +72,7 @@ function writeUndone(restored, skipped) {
       : `${putBack}, ${skipped.length} left alone`,
     detail: isComplete
       ? `${putBack}${oldFolders}.`
-      : 'The files below changed after the run, so they were not touched.',
+      : 'These files were left alone. Each line says why.',
     facts: skipped.map(({ path, reason }) => ({ text: `${path}: ${reason}` })),
     actions: [mainButton('Organize another folder', goHome)],
   });
