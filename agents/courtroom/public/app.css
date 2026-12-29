@@ -139,8 +139,13 @@ ul {
 .go {
   padding: 0.7rem 1.25rem;
   font-weight: 750;
-  background: var(--ink);
+  --fill: var(--ink);
+  background: var(--fill);
   color: var(--wall);
+}
+/* The usual ring has the color of the text. Here that is also the color behind the button. */
+.go:focus-visible {
+  outline-color: var(--fill);
 }
 .plain {
   padding: 0.5rem 0.3rem;
@@ -361,7 +366,7 @@ mark {
 }
 #ask .go {
   grid-area: 1 / 3 / 3;
-  background: #fff;
+  --fill: #fff;
   color: #10212b;
 }
 #skip {
@@ -387,6 +392,9 @@ mark {
   border-bottom: 3px solid;
   border-radius: 0;
   background: none;
+  resize: none;
+  /* Grows with the text, so a long question is not cut off on a phone. */
+  field-sizing: content;
   padding: 0.3rem 0;
   font-size: clamp(1.4rem, 3vw, 2.1rem);
   font-weight: 800;
@@ -564,11 +572,11 @@ mark {
   align-items: center;
 }
 #ruling.A .go {
-  background: var(--on-a);
+  --fill: var(--on-a);
   color: var(--a);
 }
 #ruling.B .go {
-  background: var(--on-b);
+  --fill: var(--on-b);
   color: var(--b);
 }
 .fine {

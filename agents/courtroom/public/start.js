@@ -41,9 +41,9 @@ form.addEventListener('submit', sendWith(form, openCase));
 const openExample = () => askApp('example');
 exampleButton.addEventListener('click', sendWith(form, openExample));
 
-// An answer can be long enough to wrap, so its field is a textarea. There, Enter would add a line.
-// Here it opens the case, as in the question above.
-for (const field of [form.a, form.b]) {
+// The question and the answers can be long enough to wrap, so their fields are textareas. There, Enter
+// would add a line. Here it opens the case.
+for (const field of [form.question, form.a, form.b]) {
   field.addEventListener('keydown', event => {
     if (event.key !== 'Enter') return;
     event.preventDefault();

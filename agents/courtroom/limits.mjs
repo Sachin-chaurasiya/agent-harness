@@ -9,7 +9,12 @@ export const LIMITS = {
   // How often one side may go around the agent loop in one round.
   steps: 10,
 
-  // What one side may read and write in the whole case. This is what caps the bill.
+  // The judge reads twice, and each time may go around this often. A ruling that doesn't hold up is
+  // sent back, but not forever.
+  judgeSteps: 4,
+  refusedRulings: 2,
+
+  // What one side may read and write in the whole case, and the judge as well. This caps the bill.
   tokens: 200_000,
 };
 

@@ -9,8 +9,9 @@ const REPLACEMENTS = [
   // A link, [text](address), keeps only its text. The address may hold one pair of brackets.
   [/!?\[([^[\]]*)\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"\n]*")?\)/g, '$1'],
 
-  // The signs in front of a heading or a quoted line.
-  [/^[^\S\n]*(?:#+|>+)\s/gm, ' '],
+  // The signs in front of a heading or a quoted line. Before a number > stays, because "> 100 users"
+  // means more than 100.
+  [/^[^\S\n]*(?:#+|>+(?!\s*\d))\s/gm, ' '],
 
   // Bold and code signs. Next to a digit ** stays, because 2**10 is a number.
   [/__|`|(?<!\d)\*\*|\*\*(?!\d)/g, ''],
@@ -45,11 +46,11 @@ export function evenOut(text) {
 // A quote that starts or ends inside a word or number can say the opposite of the page:
 // "able" in "unable", "5 percent" in "-5 percent", "can" in "can't".
 export function cutsThroughWord(page, start, end) {
-  // A few characters on each side are enough to tell.
+  // A few characters on each side are enough to tell. Behind it, enough for a word like "thousand".
   const before = page.slice(Math.max(0, start - 3), start);
   const first = page.slice(start, start + 4);
   const last = page.slice(end - 1, end);
-  const after = page.slice(end, end + 5);
+  const after = page.slice(end, end + 12);
   return startsInside(before, first) || endsInside(last, after);
 }
 
@@ -75,5 +76,12 @@ function endsInside(last, after) {
   // "1" in "1.5", "5" in "5%", or "12" in "12 000".
   const insideNumber = /\p{N}$/u.test(last) && /^[.,:]\d|^\s?[%‰°]|^ \d{3}(?!\d)/.test(after);
 
-  return insideWord || insideNumber;
+  // "5" in "5 million", "5€" or "5 percent", and "2" in "2^10" or "2**10".
+  const dropsUnit =
+    /\p{N}$/u.test(last) &&
+    /^\s?[€$£¥]|^\^|^\*\*|^[\s-]?(?:hundred|thousand|million|billion|trillion|per ?cent)/i.test(
+      after,
+    );
+
+  return insideWord || insideNumber || dropsUnit;
 }

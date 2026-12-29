@@ -4,20 +4,20 @@
 // of 20 when it was read first, and 7 out of 20 when it was read second.
 
 import { runAgent } from '../../concepts/01-agent-loop/agent.mjs';
+import { withBudget } from '../../concepts/06-limits/limits.mjs';
+import { LIMITS } from './limits.mjs';
 import { endWhenDone } from './model-guards.mjs';
 import { JUDGE_INSTRUCTIONS, judgeTask } from './prompts.mjs';
 import { checkRuling } from './referee.mjs';
 import { object, text } from './schema.mjs';
 
-const MAX_STEPS = 4;
-const MAX_REFUSED_RULINGS = 2;
-
 // Returns the ruling, or nothing if either reading ended without a valid one.
 export async function judgeCase(courtCase, model, notes) {
   const [sideA, sideB] = courtCase.sides;
+  const limitedModel = withBudget(model, LIMITS.tokens);
   const readings = await Promise.all([
-    readEvidence(courtCase, model, [sideA, sideB], notes),
-    readEvidence(courtCase, model, [sideB, sideA], notes),
+    readEvidence(courtCase, limitedModel, [sideA, sideB], notes),
+    readEvidence(courtCase, limitedModel, [sideB, sideA], notes),
   ]);
   return combineReadings(...readings);
 }
@@ -42,7 +42,7 @@ async function readEvidence({ decision, fact, sides, feed }, model, sidesInOrder
     },
   };
 
-  const isDone = () => Boolean(ruling) || refusedRulings >= MAX_REFUSED_RULINGS;
+  const isDone = () => Boolean(ruling) || refusedRulings >= LIMITS.refusedRulings;
   const task = judgeTask({ decision, fact }, sidesInOrder, notes);
   const ask = taskText =>
     runAgent({
@@ -50,7 +50,7 @@ async function readEvidence({ decision, fact, sides, feed }, model, sidesInOrder
       system: JUDGE_INSTRUCTIONS,
       task: taskText,
       tools: { rule },
-      maxSteps: MAX_STEPS,
+      maxSteps: LIMITS.judgeSteps,
     });
 
   await ask(task);

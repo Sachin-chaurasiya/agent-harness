@@ -72,7 +72,7 @@ What leaves your computer: your question, your situation and anything you add go
 | **Limits** | Round 1: 3 searches and 3 points a side. Round 2: 2 and 2. Code does the counting. Each side also has a budget of 200,000 tokens. |
 | **Recovery** | One retry when the model fails. If a side still fails, or never gets to bring evidence because its searches fail or its budget runs out, there is no ruling. A case with one side isn't fair. You can stop a case at any time. |
 | **Showing work** | Every search, accepted point, thrown-out quote and answer appears as it happens, in the page or the terminal. Reloading the page brings back the whole case. |
-| **Testing** | 42 tests that run in about a second with no key |
+| **Testing** | 44 tests that run in about a second with no key |
 
 **Known weak spots**
 

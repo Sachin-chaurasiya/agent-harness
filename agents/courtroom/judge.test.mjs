@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { scripted } from '../../concepts/model.mjs';
 import {
   everythingSent,
   holdCase,
@@ -12,7 +13,10 @@ import {
   search,
   SIDE_WITH_ONE_POINT,
   sideReadFirst,
+  SILENT_SIDE,
+  toolReply,
 } from './court-for-tests.mjs';
+import { LIMITS } from './limits.mjs';
 
 const BOTH_SIDES_WITH_A_POINT = {
   A: SIDE_WITH_ONE_POINT,
@@ -99,3 +103,18 @@ test('a judge who only talks is reminded once, then there is no ruling', async (
 
 const winnersByReading = ({ readings }) =>
   Object.fromEntries(readings.map(({ first, winner }) => [first, winner]));
+
+test('a judge that spends its budget is not asked again', async () => {
+  let requests = 0;
+  const judge = async () => {
+    requests++;
+    return toolReply([['think', {}]], { usedTokens: LIMITS.tokens });
+  };
+  const models = { A: scripted(SIDE_WITH_ONE_POINT), B: scripted(SILENT_SIDE), judge };
+
+  const { outcome } = await holdCase({ models });
+
+  assert.equal(outcome, 'no ruling');
+  // Once for each of the two readings, which start at the same moment.
+  assert.equal(requests, 2);
+});

@@ -74,13 +74,13 @@ What leaves your computer: everything you write goes to Anthropic. The shop, its
 | **Built with** | The [loop from lesson 1](../../concepts/01-agent-loop/) and the [hooks from lesson 11](../../concepts/11-hooks/), both unchanged. No packages. |
 | **Loop** | One short run for each message of the customer. Messages and decisions of colleagues take turns, so two of them can't work on the same refund. |
 | **Tools** | List orders, read an order, read a page of rules, refund an item, write a note, hand over to a person |
-| **What it sees** | For each message: the refunds that were paid, wait or were declined, fresh from the shop's records. Then the orders it looked up, its own notes, the latest messages and the new one. Card numbers and staff notes are taken out. It sees only the titles of the rule pages until it opens one. |
+| **What it sees** | For each message: the refunds that are paid, waiting or declined, fresh from the shop's records. Then the orders it looked up, its own notes, the latest messages and the new one. Card numbers and staff notes are taken out. It sees only the titles of the rule pages until it opens one. |
 | **Permission** | The code allows a refund only for the customer's own order, once per item, after delivery and within 30 days. Up to $50 per customer in 30 days goes through. Above that, a colleague decides. |
-| **Memory** | Only within one conversation. Nothing is kept after you leave. |
+| **Memory** | Only within one conversation. The app forgets it when a new one starts or the app stops. |
 | **Limits** | 10 steps for each message, and 200,000 tokens for a conversation, which is enough for about 40 messages. After that, a colleague takes over. |
 | **Recovery** | If the model fails, the customer is asked to write again, and what was already paid stays on record. If the bank refuses, nothing counts as paid. A refund can't be undone. |
 | **Showing work** | Every check lights a lamp, and the page shows what the AI is told if one says no. You can read everything it was given. Receipts come from the shop's records, never from what the AI says. |
-| **Testing** | 45 tests that run in less than a second with no key |
+| **Testing** | 46 tests that run in less than a second with no key |
 
 **Known weak spots**
 

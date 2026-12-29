@@ -15,7 +15,7 @@
 
 import { withHooks } from '../../concepts/11-hooks/hooks.mjs';
 import { needsStaff, whyNoRefund } from './rules.mjs';
-import { shorten } from './tools.mjs';
+import { describeOrder, shorten } from './tools.mjs';
 
 const PRIVATE_FIELDS = ['card', 'staffNote', 'customer'];
 const LATEST_SCANS = 3;
@@ -142,9 +142,17 @@ function shortenTracking({ result }) {
 }
 
 // Reading and refunding both return the order as it is now. So after a refund the saved order says
-// "refunded" too, and the model never works with the old one.
+// "refunded" too.
 const saveOrder =
   saveFact =>
   ({ result }) => {
     if (result?.order) saveFact(`order ${result.order.id}`, result.order);
   };
+
+// For a refund that no tool made, because a colleague said yes. Without this, the model would read in
+// one place that it was paid, and in the saved order that it wasn't.
+export function saveOrderAgain(shop, orderId, saveFact) {
+  const result = withoutPrivateFields({ order: describeOrder(shop.order(orderId)) });
+  const shortened = shortenTracking({ result }) ?? { result };
+  saveOrder(saveFact)(shortened);
+}

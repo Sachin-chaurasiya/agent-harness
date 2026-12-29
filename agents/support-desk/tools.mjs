@@ -100,7 +100,7 @@ export function createTools({ shop, staff, customer, saveNote }) {
 }
 
 // The whole record, as a shop system would return it. Only the prices are made readable.
-const describeOrder = order => ({
+export const describeOrder = order => ({
   ...order,
   items: order.items.map(item => ({ ...item, price: dollars(item.price) })),
 });

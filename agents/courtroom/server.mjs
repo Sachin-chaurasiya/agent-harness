@@ -204,7 +204,7 @@ async function startFromTerminal() {
   } catch (error) {
     console.error(
       error.code === 'EADDRINUSE'
-        ? `Port ${port} is taken. The courtroom may already be running. To use another one: PORT=4175 npm start`
+        ? `Port ${port} is taken. The courtroom may already be running. To use another one: PORT=4180 npm start`
         : error,
     );
     process.exit(1);

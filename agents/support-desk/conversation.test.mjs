@@ -39,9 +39,22 @@ test('the model gets the case fresh from the records, also what happened without
 
   const context = eventsOf('context').at(-1).text;
   assert.match(context, /You are talking to Ada/);
-  const [paid] = context.split('What is known so far');
+  const [paid, known] = context.split('What is known so far');
   assert.match(paid, /Refunds already paid:\n- Desk lamp.*\$40\.00\.\n- Floor lamp.*\$85\.00\./);
   assert.doesNotMatch(paid, /wait for a colleague/);
+  // The saved order says the same.
+  assert.match(known, /"1002-1".*?"refunded":true/);
+  assert.doesNotMatch(known, /staffNote|card/);
+});
+
+test('the longest message allowed is still there for the next one', async () => {
+  const { conversation, eventsOf } = setUp(['Thank you.', 'You did.']);
+  const longest = 'x'.repeat(LIMITS.messageCharacters);
+
+  await conversation.receive(longest);
+  await conversation.receive('Did I write enough?');
+
+  assert.ok(eventsOf('context').at(-1).text.includes(longest));
 });
 
 test('a refund that waits or was declined is never listed as paid', async () => {

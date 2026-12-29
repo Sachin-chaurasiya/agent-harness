@@ -86,6 +86,17 @@ test('a quote cannot drop a sign, half a word or part of a number at its end', (
   assertNotOnPage(`${FILLER} and it cost 12`, `${FILLER} and it cost 12 000 euros.`);
 });
 
+test('a quote cannot drop what makes a number larger, or "more than" in front of it', () => {
+  const quote = `${FILLER} and it cost about 5`;
+  for (const rest of [' million', '-thousand', '€', ' $', ' percent', '^10', '**10']) {
+    assertNotOnPage(quote, `${quote}${rest} in all.`);
+  }
+  assert.ok(checkQuote(quote, `${quote} in all.`));
+
+  const users = `100 users are too many ${FILLER}`;
+  assertNotOnPage(users, `Limits\n> ${users}.`);
+});
+
 test('dashes, links and brackets do not get a real quote refused', () => {
   const betweenDashes = `We tried—it was profitable ${FILLER}—and stayed.`;
   assert.ok(checkQuote(`it was profitable ${FILLER}`, betweenDashes));

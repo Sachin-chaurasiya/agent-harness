@@ -16,7 +16,7 @@ import { withFeed } from '../../concepts/08-showing-work/feed.mjs';
 import { createNotes } from '../../concepts/12-long-conversations/notes.mjs';
 import { buildTask } from './context.mjs';
 import { decideRefund } from './decisions.mjs';
-import { withShopHooks } from './hooks.mjs';
+import { saveOrderAgain, withShopHooks } from './hooks.mjs';
 import { INSTRUCTIONS } from './prompts.mjs';
 import { createTools } from './tools.mjs';
 
@@ -25,8 +25,9 @@ export const LIMITS = {
   steps: 10,
   // What it may read and write in the whole conversation. This caps the bill.
   tokens: 200_000,
-  // How much of the latest messages it sees. Older ones live on only as facts.
-  recentCharacters: 2000,
+  // How much of the latest messages it sees. Older ones live on only as facts. It has to be more than
+  // the longest message, or that one would be gone as soon as it is answered.
+  recentCharacters: 5000,
   // Every note is sent along with every message, so there can't be too many.
   notes: 10,
   // Longer than any honest question, and short enough to read.
@@ -116,9 +117,11 @@ function showReceipts({ shop, customer, feed }, paidBefore) {
 }
 
 function tellDecision(conversation, itemId, decision) {
-  const { shop, staff, customer, feed } = conversation;
+  const { shop, staff, customer, notes, feed } = conversation;
   const paidBefore = shop.refundsOf(customer).length;
+  const { order } = staff.openRequest(itemId);
   const text = decideRefund(shop, staff, itemId, decision);
+  saveOrderAgain(shop, order, notes.saveFact);
   showReceipts(conversation, paidBefore);
   // The model doesn't need this message. It finds the outcome in the case, the next time it is asked.
   feed.add({ type: 'shop', text });
