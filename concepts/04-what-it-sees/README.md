@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/harness-see-dark.png">
-  <img alt="The harness drawing with What it sees highlighted, just before the model." src="../../docs/images/harness-see-light.png">
+  <img alt="The harness drawing with What it sees highlighted, just before the model: no secrets, and not too much." src="../../docs/images/harness-see-light.png">
 </picture>
 
 ## Run it
@@ -30,7 +30,7 @@ Patterns only catch what they know. They lower the risk; they do not remove it. 
 ## Try breaking it
 
 - Swap the two steps, so it cuts before it hides, and run `npm test`. At which length does the key start to leak?
-- Remove the `cut` message. Does a real model still mention that it saw only part of the file?
+- 🔑 Remove the `cut` message. Does the model still mention that it saw only part of the file?
 - Write the password as "my password is correct-horse", or give it a space in the middle. Is all of it caught?
 
 ## In a real agent

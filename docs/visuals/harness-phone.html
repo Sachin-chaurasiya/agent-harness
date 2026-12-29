@@ -1,0 +1,115 @@
+<!doctype html>
+<!--
+  The drawing of the harness for a phone. This page is the source of docs/images/harness-phone-*.png.
+
+  The wide one, harness.html, has letters too small to read there. This one goes from top to bottom.
+  To make an image, take a screenshot of #art. Add ?theme=dark to the address for the dark version.
+-->
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: Archivo;
+    src: url(../../agents/courtroom/public/archivo.woff2);
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+  }
+  body {
+    margin: 0;
+  }
+  #art {
+    --background: #d3e2d9;
+    --line: #13271f;
+    width: 400px;
+    box-sizing: border-box;
+    padding: 18px;
+    background: var(--background);
+    color: #13271f;
+    font:
+      500 17px/1.25 Archivo,
+      sans-serif;
+  }
+  #art.dark {
+    --background: #12302a;
+    --line: #eaf3ed;
+  }
+  b {
+    display: block;
+    font: 800 20px/1.2 Archivo;
+  }
+  .box {
+    padding: 11px 15px;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .model {
+    border-radius: 30px;
+    background: #2146d0;
+    color: #fff;
+    text-align: center;
+  }
+  .arrow {
+    height: 27px;
+    font: 800 21px/27px Archivo;
+    text-align: center;
+  }
+  .outside {
+    color: var(--line);
+  }
+  .folder {
+    padding: 15px 16px 17px;
+    border-radius: 16px;
+    background: #f2bf45;
+  }
+  .folder > b {
+    margin-bottom: 10px;
+    font-size: 23px;
+  }
+  .around {
+    margin: 11px 0 15px;
+    font-weight: 700;
+  }
+  .rails {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .rails .box {
+    padding: 9px 12px;
+    font-size: 16px;
+  }
+  .rails .box:last-child {
+    grid-column: 1 / -1;
+  }
+</style>
+
+<div id="art">
+  <div class="box"><b>Your task</b>“Sort this messy folder”</div>
+  <div class="arrow outside">↓</div>
+  <div class="folder">
+    <b>The harness</b>
+    <div class="box"><b>What it sees</b>The task and all that has happened</div>
+    <div class="arrow">↓</div>
+    <div class="box model"><b>The model</b>Picks the next step</div>
+    <div class="arrow">↓</div>
+    <div class="box"><b>Permission</b>Ask a person when it matters</div>
+    <div class="arrow">↓</div>
+    <div class="box"><b>Tools</b>The code that really acts</div>
+    <div class="around">
+      ↑ The result goes back to the top, and around again, until no more tools are needed.
+    </div>
+    <div class="rails">
+      <div class="box" style="background: #8fd0b0"><b>Memory</b>Kept between runs</div>
+      <div class="box" style="background: #f4a08b"><b>Limits</b>When to stop</div>
+      <div class="box" style="background: #92bdf0"><b>Recovery</b>Undo and continue</div>
+      <div class="box" style="background: #c3aeea"><b>Showing work</b>So people trust it</div>
+      <div class="box"><b>Testing</b>With no model</div>
+    </div>
+  </div>
+  <div class="arrow outside">↓</div>
+  <div class="box"><b>The result</b>Done, or an honest “not finished”</div>
+</div>
+
+<script>
+  const settings = new URLSearchParams(location.search);
+  document.getElementById('art').classList.toggle('dark', settings.get('theme') === 'dark');
+</script>

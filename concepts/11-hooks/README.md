@@ -13,7 +13,7 @@
 npm run lesson:11
 ```
 
-A shop assistant has two rules: refund only the customer's own orders, and each order only once. The customer asks for more than that. A pretend model that wants to please gets the job twice, first with the rules only in the prompt and then with the same rules as hooks. Compare what was really paid. The answer is the same both times.
+A shop assistant has two rules: refund only the customer's own orders, and each order only once. The customer asks for more than that. A pretend model that wants to please gets the job twice, first with the rules only in the prompt and then with the same rules as hooks. Compare what was really paid, and look for the lines that say `refused`. The answer is the same both times.
 
 With a key, a real model gets the same customer. The shop is pretend, so no money moves.
 
@@ -37,7 +37,7 @@ the model sees what is left
 
 - **A before hook can stop a call.** It returns the reason, or nothing if all is well.
 - **An after hook can change what the model sees.** It can't undo what the tool did.
-- **Hooks look at the facts.** The rule checks the shop's own records, not what the model or the customer says.
+- **Hooks look at the facts.** The rule checks the shop's own records, not what the model or the customer says. It asks the order itself whether it was refunded. Our first version kept a list of order numbers, and would have paid twice if the model wrote `"1001"` once and `1001` the next time.
 - **The order counts.** Hide a secret first and write the log after that. The other way round, the secret is in the log.
 
 You have met hooks before. Four lessons wrap a tool in the same way:
@@ -54,7 +54,7 @@ You have met hooks before. Four lessons wrap a tool in the same way:
 Hooks are code, and code has mistakes. Decide what happens then before it does:
 
 - **A before hook breaks: the tool doesn't run.** A check that broke has not said yes.
-- **An after hook breaks: the model is told "it was done, but the result cannot be shown".** The money is already gone. If this looked like a failure, the model might pay again.
+- **An after hook breaks: the model is told "it was done, but the result cannot be shown".** The money is already gone. If this looked like a failure, the model might pay again. An after hook that returns something it should not counts as broken too.
 
 Not every tool chooses this. In [Claude Code](https://code.claude.com/docs/en/hooks), which has hooks too, the action usually goes ahead when a hook fails, unless you set `onFailure` to `block`. Its hooks for one event also run at the same time, not in order. Look this up before you trust a hook with a rule.
 

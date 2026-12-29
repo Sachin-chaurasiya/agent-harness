@@ -1,6 +1,6 @@
 # 2. Tools
 
-**Why does the shape of a tool matter as much as the prompt?** Because the model has to write out every call in full. A tool that fits the job means less to write, and fewer chances to go wrong.
+**Why does the shape of a tool matter as much as the prompt?** The prompt is what you write to the model: `task` and `system` in our code. The shape of a tool is what it is called, what it does and what has to be filled in. It matters because the model has to write out every call in full. A tool that fits the job means less to write, and fewer chances to go wrong.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/harness-tools-dark.png">
@@ -31,11 +31,13 @@ The model was asked equally often both times, because it can put many calls in o
 - **Describe the tool for a reader who can't see your code.** The description is all the model knows about it.
 - **Match the tool to the job.** Sorting a folder means moving many files, so give the model a tool that moves many files.
 - **Let part of a batch fail.** One bad name should not stop the others, and the model should hear exactly which one it was.
-- **Never trust what the model sends.** It can ask for `../../something`. The check belongs in the tool, not in the prompt.
+- **Never trust what the model sends.** It can ask for `../../something`. The check belongs in the tool, not in the prompt. The form in `input` only guides the model: our loop does not check that it was filled in correctly.
+
+You will also hear of **MCP**. It is a common way to borrow tools from another program. To the loop they are tools like any other. But someone else wrote their descriptions and results, so read [lesson 10](../10-strangers/) before you add some.
 
 ## Try breaking it
 
-- Change the description of `move_files` to just "Move". Does a real model still use it well?
+- 🔑 Change the description of `move_files` to just "Move". Does the model still use it well?
 - Remove the check in `plain()` and run `npm test`. What could the model now reach?
 - Make `move_files` throw on the first bad name, and run `npm test`. What happens to the names after it?
 

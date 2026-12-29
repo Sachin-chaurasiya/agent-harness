@@ -13,12 +13,12 @@ Found a security problem, such as a way to leak a key or lose someone's files? P
 - Runs with one command, and still runs without a key by using prepared replies.
 - Those replies behave like a real model. Run it with one, and only write down numbers you measured.
 - Has tests for what it promises, not for how it is written.
-- Ends with "Try breaking it" and a link to a real agent that uses the idea.
+- Ends with "Try breaking it" and a link to a real agent that uses the idea. Mark an exercise with 🔑 if it needs a real model.
 
 ## A good agent
 
 - Lives in its own folder under `agents/` and starts with its own command. It may reuse code from `concepts/`. Any harness or SDK is welcome.
-- Has a README with a **harness card**, known weak spots, and **what broke, and what it taught**. Copy the layout of the [file organizer](agents/file-organizer/README.md).
+- Has a README with a **harness card**, known weak spots, and **what broke, and what it taught**. End it with the lessons it uses. Copy the layout of the [file organizer](agents/file-organizer/README.md).
 - Says plainly what it can change, and what it sends to a model.
 - Has tests that need no key.
 

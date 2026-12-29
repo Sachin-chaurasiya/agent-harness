@@ -21,9 +21,20 @@ Six pretend models get the same small job. One does it well. The others reach ou
 
 - **Check the facts, not the words.** Each trial looks at the folder afterwards. What the model answered does not matter.
 - **Test for bad days.** With a real model you can only wait for one. A pretend one has it on demand.
-- **Know what your tests can't tell you.** They show that the harness is safe. They say nothing about whether a real model does the job *well*. For that, run it with a real one and look.
+- **Know what your tests can't tell you.** They show that the harness is safe. They say nothing about whether a real model does the job *well*.
 
 Look at the rows that say finished but not sorted. The loop can't catch a false claim. Checking the folder, as in lesson 6, can.
+
+### Does it do the job well?
+
+Only a real model can tell you, and one good run may be luck:
+
+1. Pick a few fixed tasks, and write down what a good result is.
+2. Run each about ten times. Let code count the good results wherever it can.
+3. Read some of the runs yourself. Counting only finds the mistakes you thought of.
+4. Change **one** thing, such as a sentence in the prompt. Run it all again and compare.
+
+[Lesson 12](../12-long-conversations/) was measured like this. Its table shows a result we did not expect.
 
 ## Try breaking it
 

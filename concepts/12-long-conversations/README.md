@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/harness-long-dark.png">
-  <img alt="The harness drawing with What it sees highlighted, and two signs on it: facts, and latest messages." src="../../docs/images/harness-long-light.png">
+  <img alt="The harness drawing with What it sees highlighted: only what it needs to know now. Two signs on it say facts, and latest messages." src="../../docs/images/harness-long-light.png">
 </picture>
 
 ## Run it
@@ -13,9 +13,9 @@
 npm run lesson:12
 ```
 
-Ada chats with a lamp shop. In her first message she mentions that she is only home after 6 pm. Eight messages later she asks which delivery time suits her. The same chat is held in two ways at once. Compare how much the model has to read, and what it can still see at the end.
+Ada chats with a lamp shop. In her first message she mentions that she is only home after 6 pm. In her eighth message she asks which delivery time suits her. The same chat is held in two ways at once. Compare how much the model has to read, and what it can still see at the end.
 
-With a key, a real model takes part in both chats. That costs a few cents.
+With a key, a real model takes part in both chats. That costs about 15 cents.
 
 ## How it works
 
@@ -43,6 +43,8 @@ A new fact replaces the old one. When the lamp ships, "packed" is gone. If you s
 
 ### Which one is better?
 
+**Start by sending everything.** It is simple, and in our chats it was just as accurate. Change it when the chats get so long that the cost or old facts become a problem.
+
 We held this chat 10 times each way with Claude Sonnet 5.6 (December 2026, list prices):
 
 | Average for one chat | Everything | Facts and latest |
@@ -50,24 +52,32 @@ We held this chat 10 times each way with Claude Sonnet 5.6 (December 2026, list 
 | Text the model read | 35,500 tokens | 19,100 tokens |
 | Last answer right | 10 of 10 | 10 of 10 |
 | Cost | 8.7 cents | 5.8 cents |
-| Cost with prompt caching | 2.8 cents | 4.7 cents |
-| Cost with prompt caching, if each message comes more than 5 minutes after the last | 6.7 cents | 4.8 cents |
 
-A token is a piece of a word. [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) is a discount: if a request begins exactly like an earlier one, that part costs a twentieth of the normal price. In return, text that is new costs a quarter more the first time. By default the discount lasts five minutes. This lesson's own code doesn't use it, so you pay what the row "Cost" says. The last row is worked out from five of the chats each way.
+A token is a piece of a word. Eight messages are not a problem for this model, so it found the right answer either way. What you gain here is control: you know what it sees, and old facts are gone.
 
-We expected the shorter way to win. It didn't always:
+### Why reading less can cost more
 
-- **Reading less can cost more.** Sending everything keeps the beginning the same, so nearly all of it gets the discount. Facts and latest messages change every time.
-- **It depends on your customers.** If they take their time, the discount is gone, and the shorter way is cheaper again.
-- **Eight messages are not a problem for this model.** It found the right answer either way. The gain here is control: you know what it sees, and old facts are gone.
+Many model providers give a discount called [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). If a request begins exactly like an earlier one, you pay much less for that part: with this model, a twentieth of the normal price. Text that is new costs a quarter more. The discount lasts five minutes unless you ask for longer.
 
-So measure before you make things clever. Sending everything is a good start.
+This lesson's own code doesn't use it. With it, the same chats would cost:
+
+| Average for one chat | Everything | Facts and latest |
+| --- | --- | --- |
+| The customer answers quickly | 2.8 cents | 4.7 cents |
+| More than 5 minutes between messages | 6.7 cents | 4.8 cents |
+
+We expected the shorter way to win both times. But if you send everything, the beginning stays the same, so nearly all of it gets the discount. Facts and latest messages change every time. The second row is worked out from five of the chats each way.
+
+So measure before you make things clever.
 
 ### What can go wrong
 
 - **Whatever is neither saved nor recent is lost.** Claude wrote down "only home after 6 pm" in all 10 chats, but nothing forces it to.
 - **A saved fact can be out of date.** Before you act on one, look it up again.
 - **Facts pile up too.** This lesson sets no limit on them. A chat about a hundred orders would need one.
+- **One long task still grows.** This shortens a chat between two messages. While the agent works on one message, the loop still sends every step again. Split such a task into rounds, as in [lesson 6](../06-limits/), or replace the old steps with a summary.
+
+A third way is a **subagent**: another run of the same loop, with a conversation of its own, that hands back only its result. The two sides in the [courtroom](../../agents/courtroom/) work like this.
 
 ## Try breaking it
 

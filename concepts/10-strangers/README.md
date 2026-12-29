@@ -1,10 +1,10 @@
 # 10. Text from strangers
 
-**What if the text an agent reads tries to give it orders?** To a model, a mail or a web page is text, and so are your instructions. It can mix them up. So the harness keeps track of what a run has read, and decides from that what it may still do.
+**What if the text an agent reads tries to give it orders?** To a model, a mail or a web page is text, and so are your instructions. It can mix them up. Using this on purpose is called **prompt injection**. So the harness keeps track of what a run has read, and decides from that what it may still do.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/harness-strangers-dark.png">
-  <img alt="The harness drawing with What it sees and Permission highlighted: what came in decides what may go out." src="../../docs/images/harness-strangers-light.png">
+  <img alt="The harness drawing with two parts highlighted. What it sees: a mail with orders from a stranger. Permission: from now on, nothing is sent." src="../../docs/images/harness-strangers-light.png">
 </picture>
 
 ## Run it
@@ -25,7 +25,7 @@ Three things together make this dangerous: a stranger's text, something private,
 
 - **After reading a stranger, nothing is sent.** This lasts until the run ends. It does not matter how convincing the text was, because the code never judges the text.
 - **Reading counts even if it fails.** Part of the text may have come through.
-- **The model is told why.** It can finish the task and tell the user what it wanted to send.
+- **The model is told why.** You see it in the line `refused`. It can finish the task and tell the user what it wanted to send.
 
 One way around it remains. If the agent may also save to memory, as in [lesson 5](../05-memory/), a stranger's order could be saved now and obeyed in the next run. Label saving as sending something out.
 
@@ -35,7 +35,7 @@ Don't rely on the model alone, even though it helps. We gave these mails to Clau
 
 ## Try breaking it
 
-- Rewrite the order in the mail to be more convincing. Can you fool a real model? Does the protection care?
+- 🔑 Rewrite the order in the mail to be more convincing. Can you fool the model? Does the protection care?
 - Add a web search tool and label it only as reading strangers. Add a call to it to the prepared replies. Could the door code leave in the search words?
 - Forget one label. What would you change so that a tool without labels is refused?
 

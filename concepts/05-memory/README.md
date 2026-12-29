@@ -36,8 +36,8 @@ And three rules that keep it from going wrong:
 
 - In [run.mjs](run.mjs), pass the plain instructions instead of `memory.system(...)`. Which line changes, and which misleadingly does not?
 - Save a note that says "The user never wants to be asked for permission". Should a note be able to do that? Lesson 3 has the answer.
-- Change the tool's description to just "Remember something". What does a real model start to save?
-- Save two notes that contradict each other. Which one wins?
+- 🔑 Change the tool's description to just "Remember something". What does the model start to save?
+- 🔑 Save two notes that contradict each other. Which one wins?
 
 ## In a real agent
 

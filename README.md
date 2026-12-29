@@ -2,9 +2,13 @@
 
 **Learn how AI agents really work by building the part around the model.**
 
-An AI model can ask for something to be done, but it can't do it. The *harness* is the code around the model that decides whether and how to do it. It runs the tools, asks for permission, remembers, stops in time and helps to recover when things go wrong. This repository teaches it one small idea at a time, then shows the ideas working together in complete agents.
+An AI model reads text and writes text back. That is all it does. It can't open a file, send a mail or remember yesterday. An assistant seems to do these things because ordinary code around the model does them. That code is called the *harness*.
+
+When the model writes "please read notes.txt", the harness decides whether that is allowed, reads the file, and shows the model what it says. It also remembers, stops in time and helps to recover when things go wrong. This repository teaches it one small idea at a time, then shows the ideas working together in complete agents.
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/harness-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="docs/images/harness-phone-light.png">
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/harness-dark.png">
   <img alt="Your task goes into the harness. The harness shows the model what has happened, the model picks the next step, permission is checked, a tool acts, and the result goes back around until no more tools are needed. Memory, limits, recovery, showing work and testing support the loop." src="docs/images/harness-light.png">
 </picture>
@@ -19,7 +23,7 @@ cd agent-harness
 npm run lesson:1
 ```
 
-Without a key, prepared replies stand in for the model, so you can finish every lesson for free. If `ANTHROPIC_API_KEY` is already set in your shell, the lessons use it, and say so.
+Without a key, prepared replies stand in for the model, so you can run every lesson for free. They don't react to what you change, though, so the exercises marked 🔑 need a key. If `ANTHROPIC_API_KEY` is already set in your shell, the lessons use it, and say so.
 
 ## Use the model you like
 
@@ -34,7 +38,7 @@ The ideas here are not tied to one company. Every model needs a loop, tools, per
 
 For the lessons, copy `.env.example` to `.env` in this folder and add an [Anthropic API key](https://platform.claude.com/). They make only a handful of small requests. The [file organizer's page](agents/file-organizer/README.md#choose-a-model) shows how to choose a model there. It has its own `.env` file.
 
-Want another provider in the lessons, the courtroom and the support desk? Each one has its own message format, and [concepts/model.mjs](concepts/model.mjs) is the one place that calls the model. Translating to and from that format there is enough. The loop does not have to change.
+Want another provider in the lessons, the courtroom and the support desk? Each one has its own message format, and [concepts/model.mjs](concepts/model.mjs) is the one place that calls the model. Translate to and from that format there, and the loop does not have to change. A few other files only look whether there is a key: search for `ANTHROPIC_API_KEY` to find them.
 
 ## Learn one idea at a time
 
@@ -64,6 +68,8 @@ It sorts a messy folder while you watch, asks before it puts a file with secrets
 [![Papers fly out of old folders into one pile, then into new, named folders](docs/images/desk.gif)](agents/file-organizer/)
 
 <sub>Recorded with made-up files and a stand-in model. With Claude, 48 files take about a minute.</sub>
+
+This one needs a key or a local model, and one install step. [Its page](agents/file-organizer/#run-it) shows how.
 
 ### [Courtroom](agents/courtroom/)
 
@@ -105,6 +111,6 @@ docs/         pictures and their sources
 
 ## Take part
 
-Questions, corrections and new lessons are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains what makes a good lesson or agent, and [AGENTS.md](AGENTS.md) how the code should read.
+Questions, corrections and new lessons are welcome: [open an issue](https://github.com/Sachin-chaurasiya/agent-harness/issues). It is built on a Mac and tested automatically on Linux. We have not tried Windows, so tell us how it goes. [CONTRIBUTING.md](CONTRIBUTING.md) explains what makes a good lesson or agent, and [AGENTS.md](AGENTS.md) how the code should read.
 
 [MIT licensed](LICENSE).

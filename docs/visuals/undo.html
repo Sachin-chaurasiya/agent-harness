@@ -1,0 +1,96 @@
+<!doctype html>
+<!--
+  The drawing for lesson 7. This page is the source of docs/images/undo-light.png and undo-dark.png.
+
+  harness.html shows where recovery belongs. This one shows what it is about: the order of the steps.
+  To make an image, take a screenshot of #art. Add ?theme=dark to the address for the dark version.
+-->
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: Archivo;
+    src: url(../../agents/courtroom/public/archivo.woff2);
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+  }
+  body {
+    margin: 0;
+  }
+  #art {
+    --background: #d3e2d9;
+    --line: #13271f;
+    width: 900px;
+    box-sizing: border-box;
+    padding: 34px 40px;
+    background: var(--background);
+    color: var(--line);
+    font:
+      500 21px/1.25 Archivo,
+      sans-serif;
+  }
+  #art.dark {
+    --background: #12302a;
+    --line: #eaf3ed;
+  }
+  h2 {
+    margin: 0 0 16px;
+    font: 800 26px/1.1 Archivo;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+  }
+  .row:last-child {
+    margin-bottom: 0;
+  }
+  .step {
+    box-sizing: border-box;
+    width: 238px;
+    min-height: 172px;
+    padding: 18px;
+    border-radius: 8px;
+    background: #fff;
+    color: #13271f;
+  }
+  .step b {
+    display: block;
+    margin-bottom: 6px;
+    font: 800 25px/1.1 Archivo;
+  }
+  .note {
+    background: #f2bf45;
+  }
+  .back {
+    background: #8fd0b0;
+  }
+  .arrow {
+    font: 800 34px/1 Archivo;
+  }
+</style>
+
+<div id="art">
+  <h2>While the agent works</h2>
+  <div class="row">
+    <div class="step note"><b>1. Write a note</b>“bill.pdf goes from the desk to Papers”</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. Move the file</b>If it crashes before this, the note does no harm</div>
+    <div class="arrow">→</div>
+    <div class="step note"><b>Next file</b>Again the note first, and then the move</div>
+  </div>
+
+  <h2>When you undo</h2>
+  <div class="row">
+    <div class="step note"><b>1. Last note first</b>A later move may depend on an earlier one</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. Look</b>Is the file still there? Is its old place free?</div>
+    <div class="arrow">→</div>
+    <div class="step back"><b>3. Put it back</b>Or leave it alone and say why. Never overwrite</div>
+  </div>
+</div>
+
+<script>
+  const settings = new URLSearchParams(location.search);
+  document.getElementById('art').classList.toggle('dark', settings.get('theme') === 'dark');
+</script>

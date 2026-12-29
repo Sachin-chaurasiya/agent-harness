@@ -24,6 +24,11 @@ An agent moves three files. In the meantime you write a new file with the same n
 - **Check before every step back.** The world may have changed since. If something else is in the old place, leave both files alone and say why.
 - **Never overwrite.** Not while moving, and not while undoing.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/undo-dark.png">
+  <img alt="Two rows. While the agent works: write a note, then move the file, for each file in turn. During undo, from the last note to the first: look at both places, then put the file back, or leave it alone if something new is in its old place." src="../../docs/images/undo-light.png">
+</picture>
+
 ## Try breaking it
 
 - Undo from first to last instead of backwards, and run `npm test`. Which file never gets home?
